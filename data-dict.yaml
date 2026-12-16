@@ -5,7 +5,8 @@ description: >-
   NFL data published by the nflverse: play-by-play, players, rosters, schedules,
   stats and more, mostly as release assets of
   [nflverse-data](https://github.com/nflverse/nflverse-data). Load it with
-  nflreadr (R) or nflreadpy (Python).
+  nflreadr (R) or nflreadpy (Python), or directly from their respective
+  releases.
 
 tables:
   - name: pbp
