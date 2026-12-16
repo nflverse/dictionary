@@ -1,18 +1,22 @@
 name: Build site
 
 # Renders the dictionary with every season of data (row counts and value
-# profiles on the page) and deploys it to GitHub Pages.
+# profiles on the page) and deploys it to GitHub Pages. Pull requests run the
+# build only, as a check.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Deploys queue up; a newer push to a pull request cancels its older build.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DATA_DICT_VERSION: 0.0.3
@@ -58,7 +62,7 @@ jobs:
         run: scripts/data.sh
 
       - name: Save data cache
-        if: steps.data.outputs.changed == 'true'
+        if: steps.data.outputs.changed == 'true' && github.event_name != 'pull_request'
         uses: actions/cache/save@v6
         with:
           path: cache
@@ -70,10 +74,12 @@ jobs:
           data-dict render data-dict.yaml -o _site/index.html
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
