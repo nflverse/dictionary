@@ -45,7 +45,8 @@ jobs:
             | tar -xz -C "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes no major-version tags since v8
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
 
