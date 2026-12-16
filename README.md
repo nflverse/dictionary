@@ -4,11 +4,13 @@ One data dictionary for every nflverse dataset, written in
 [data-dict.yaml](https://github.com/tidyverse/data-dict) and published at
 `nflverse.com/dictionary/`.
 
-**Status:** all 24 tables are drafted, have nflreadr's column descriptions
-and validate against the current data. Keys and relationships exist for
-player IDs (to `players.gsis_id`) and game IDs (to `schedules.game_id`). The
-remaining work is in the `todo`s. `validate-data` fails on two of them: GSIS
-IDs in contracts (467) and ff_playerids (3) that players doesn't have.
+**Status:** all 24 tables are described (dataset, tables, every column),
+typed (number measures, units, enums, all-season ranges) and keyed (primary
+keys where the data has one, player and game IDs linked). They validate
+against the current data. The 26 remaining `todo`s are open questions about
+the data itself (missing IDs, dirty values, tables without a clean key);
+`validate-data` fails on two of them: GSIS IDs in contracts (467) and
+ff_playerids (3) that players doesn't have.
 
 ## Working on the dictionary
 

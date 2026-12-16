@@ -1,16 +1,21 @@
 $version: 0.1.0
 $learn_more: https://data-dict.tidyverse.org/
 
-todo: |
-  - Write a `description` of the dataset.
+description: >-
+  NFL data published by the nflverse: play-by-play, players, rosters, schedules,
+  stats and more, mostly as release assets of
+  [nflverse-data](https://github.com/nflverse/nflverse-data). Load it with
+  nflreadr (R) or nflreadpy (Python).
 
 tables:
   - name: pbp
+    description: >-
+      One row per play (`game_id` + `play_id`), 1999 onwards. Built by nflfastR
+      from the NFL's play-by-play feed, including nflfastR's model outputs
+      (expected points, win probability, completion probability, expected yards
+      after catch, expected dropback).
     source:
       parquet: data/pbp.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: play_id
         description: >-
@@ -2358,11 +2363,13 @@ tables:
         range: [-99.659, 99.399]
 
   - name: players
+    description: >-
+      One row per player (`gsis_id`): IDs on other platforms and mostly fixed
+      information such as birth date, college and draft position. The nflverse's
+      single source of truth for player IDs, maintained in
+      [nflverse-players](https://github.com/nflverse/nflverse-players).
     source:
       parquet: data/players.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: gsis_id
         description: >-
@@ -2621,11 +2628,12 @@ tables:
         examples: [ARI, DAL, LA, NYG, WAS]
 
   - name: rosters
+    description: >-
+      Season rosters, one row per player and team per season, 1920 onwards, with
+      the player's IDs on other platforms and roster status.
     source:
       parquet: data/rosters.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - Record a `primary_key`, if present. `season` + `gsis_id` is unique, but
         two 2026 players (Al-Jay Henderson, Spencer Triplett) have no
         `gsis_id`, and key columns must be non-null.
@@ -2873,11 +2881,12 @@ tables:
         range: [1, 262]
 
   - name: combine
+    description: >-
+      One row per player at the NFL Scouting Combine (`season` + `player_name` +
+      `pos`), 2000 onwards, with measurements and drill results. Source:
+      Pro-Football-Reference.
     source:
       parquet: data/combine.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: season
         description: >-
@@ -3001,11 +3010,13 @@ tables:
         range: [3.73, 5.56]
 
   - name: contracts
+    description: >-
+      Player contracts from OverTheCap.com, current and historical.
+      `season_history` and `contract_history` hold each player's year-by-year
+      cap numbers and contract list.
     source:
       parquet: data/contracts.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: otc_id + year_signed + team repeats 15,156 times (one row per
         contract version?).
     columns:
@@ -3319,11 +3330,11 @@ tables:
             examples: [0, 0.225246, 2.8]
 
   - name: depth_charts
+    description: >-
+      Depth charts of every NFL team, 2001 onwards.
     source:
       parquet: data/depth_charts.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: dt + team + gsis_id + pos_abb is unique, but 882,465 rows have
         no gsis_id.
     columns:
@@ -3408,11 +3419,11 @@ tables:
         range: [1, 16]
 
   - name: draft_picks
+    description: >-
+      One row per draft pick (`season` + `pick`), 1980 onwards, with the
+      player's career stats. Source: Pro-Football-Reference.
     source:
       parquet: data/draft_picks.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: season
         description: >-
@@ -3620,11 +3631,12 @@ tables:
         range: [0.5, 200]
 
   - name: espn_qbr
+    description: >-
+      ESPN's Total QBR, one row per quarterback and season type (`season` +
+      `season_type` + `player_id`), 2006 onwards. ESPN also publishes weekly
+      QBR, which isn't described here.
     source:
       parquet: data/espn_qbr.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: season
         description: >-
@@ -3788,11 +3800,11 @@ tables:
         type: boolean
 
   - name: ff_playerids
+    description: >-
+      DynastyProcess.com's database of fantasy football player IDs, one row per
+      player (`mfl_id`), connecting nflverse IDs to fantasy platforms.
     source:
       parquet: data/ff_playerids.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: mfl_id
         description: >-
@@ -4017,11 +4029,11 @@ tables:
         range: [2026, 2026]
 
   - name: ff_rankings
+    description: >-
+      The latest FantasyPros expert consensus rankings from DynastyProcess.com,
+      one row per player and ranking page (`page_type` + `id`). Updated weekly.
     source:
       parquet: data/ff_rankings.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: fp_page
         description: >-
@@ -4151,16 +4163,18 @@ tables:
         type: number
         examples: []
         todo: |
-          - Pick a more specific numeric type, and keep whichever of `range` and
-            `examples` is appropriate.
+          - Always empty in the current file, so there's no range to describe.
+            Pick the number type once it has values (likely a quantity in
+            percent, like player_owned_avg).
       - name: player_owned_yahoo
         description: >-
           The percentage that this player is rostered in Yahoo leagues
         type: number
         examples: []
         todo: |
-          - Pick a more specific numeric type, and keep whichever of `range` and
-            `examples` is appropriate.
+          - Always empty in the current file, so there's no range to describe.
+            Pick the number type once it has values (likely a quantity in
+            percent, like player_owned_avg).
       - name: player_image_url
         description: >-
           An image of the player
@@ -4205,11 +4219,14 @@ tables:
         examples: [ARI, DAL, LAC, NYG, WAS]
 
   - name: ff_opportunity
+    description: >-
+      Expected fantasy points from the
+      [ffopportunity](https://ffopportunity.ffverse.com) model, one row per
+      player and game, 2006 onwards: actual stats, expected stats (`_exp`),
+      their difference (`_diff`) and team totals (`_team`).
     source:
       parquet: data/ff_opportunity.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: game_id + player_id has 6,700 rows without player_id and 2
         duplicates.
     columns:
@@ -5224,11 +5241,12 @@ tables:
         range: [-52.15, 71.17]
 
   - name: ftn_charting
+    description: >-
+      FTN Data's manual charting, one row per play (`ftn_play_id`), 2022
+      onwards, charted within 48 hours after each game. Released under CC-BY-SA
+      4.0; attribute **FTN Data via nflverse**.
     source:
       parquet: data/ftn_charting.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: ftn_game_id
         description: >-
@@ -5394,11 +5412,12 @@ tables:
         range: [2026-10-05T17:01:53.262414, 2026-12-16T06:00:47.267239]
 
   - name: injuries
+    description: >-
+      Weekly injury reports, one row per player and week, 2009 onwards: report
+      status and practice participation.
     source:
       parquet: data/injuries.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: season + week + team + gsis_id is unique except for 2 duplicate
         rows.
     columns:
@@ -5516,11 +5535,12 @@ tables:
           - Limited Participation in Practice
 
   - name: ngs_passing
+    description: >-
+      NFL Next Gen Stats for passers, one row per player and week (`season` +
+      `season_type` + `week` + `player_gsis_id`), 2016 onwards. `week` 0 is the
+      regular-season total. Only players above a minimum number of attempts.
     source:
       parquet: data/ngs_passing.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: season
         description: >-
@@ -5715,11 +5735,12 @@ tables:
         examples: [A.Brown, C.Wentz, J.Milton, N.Mullens, Z.Wilson]
 
   - name: ngs_receiving
+    description: >-
+      NFL Next Gen Stats for receivers, one row per player and week (`season` +
+      `season_type` + `week` + `player_gsis_id`), 2016 onwards. `week` 0 is the
+      regular-season total. Only players above a minimum number of targets.
     source:
       parquet: data/ngs_receiving.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: season
         description: >-
@@ -5871,11 +5892,12 @@ tables:
         examples: [A.Brown, D.Carrier, J.McMillan, N.Collins, Z.Gentry]
 
   - name: ngs_rushing
+    description: >-
+      NFL Next Gen Stats for rushers, one row per player and week (`season` +
+      `season_type` + `week` + `player_gsis_id`), 2016 onwards. `week` 0 is the
+      regular-season total. Only players above a minimum number of rushes.
     source:
       parquet: data/ngs_rushing.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: season
         description: >-
@@ -6024,11 +6046,11 @@ tables:
         range: [0, 0.818]
 
   - name: officials
+    description: >-
+      Officials assigned to each game, one row per game and position (`game_id`
+      + `position`), 2001 onwards, from the NFL's official game reports.
     source:
       parquet: data/officials.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: game_id
         description: >-
@@ -6115,11 +6137,14 @@ tables:
         range: [1, 22]
 
   - name: participation
+    description: >-
+      Players on the field, formation and coverage, one row per play
+      (`nflverse_game_id` + `play_id`), 2016 onwards. From NFL Next Gen Stats up
+      to 2022 and from FTN Data since 2023, published after the postseason.
+      Released under CC-BY-SA 4.0; attribute **FTN Data via nflverse** (2023
+      onwards) or **NFL NextGenStats via nflverse** (2022 and earlier).
     source:
       parquet: data/participation.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: nflverse_game_id
         description: >-
@@ -6377,11 +6402,11 @@ tables:
           - 8;27;33;98;94;32;53;17;50;58;21
 
   - name: pfr_passing
+    description: >-
+      Advanced passing stats from Pro-Football-Reference, one row per player,
+      season and team (`season` + `team` + `pfr_id`), 2018 onwards.
     source:
       parquet: data/pfr_passing.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: player
         description: >-
@@ -6597,11 +6622,12 @@ tables:
         range: [1, 19.5]
 
   - name: player_stats
+    description: >-
+      Weekly player stats, one row per player and game, 1999 onwards. Computed
+      by nflfastR's `calculate_stats()` from the NFL's play-level stats.
     source:
       parquet: data/player_stats.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: game_id + player_id is unique, but 544 rows have no player_id.
     columns:
       - name: player_id
@@ -7474,11 +7500,12 @@ tables:
         range: [-7.34, 62.1]
 
   - name: team_stats
+    description: >-
+      Weekly team stats, one row per team and game, 1999 onwards. Computed by
+      nflfastR's `calculate_stats()` from the NFL's play-level stats.
     source:
       parquet: data/team_stats.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: game_id + team is unique, but 1 row has no game_id or team.
     columns:
       - name: season
@@ -8264,11 +8291,12 @@ tables:
         range: [-46, 529]
 
   - name: schedules
+    description: >-
+      All games from 1999 onwards, including upcoming ones, one row per game
+      (`game_id`): results, betting lines, venue, weather, and the game's IDs on
+      other platforms. Maintained by Lee Sharpe.
     source:
       parquet: data/schedules.parquet
-    todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
     columns:
       - name: game_id
         description: >-
@@ -8637,11 +8665,14 @@ tables:
           - Wembley Stadium
 
   - name: snap_counts
+    description: >-
+      Offensive, defensive and special teams snaps, one row per player and game
+      (`game_id` + `pfr_player_id`), 2013 onwards. Source:
+      Pro-Football-Reference.
     source:
       parquet: data/snap_counts.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
+      - `load_snap_counts()` says 2012 onwards, but the 2012 file has no rows.
     columns:
       - name: game_id
         description: >-
@@ -8755,11 +8786,12 @@ tables:
         range: [0, 1.01]
 
   - name: trades
+    description: >-
+      Historical trades of players and draft picks, 2002 onwards. Maintained by
+      Lee Sharpe.
     source:
       parquet: data/trades.parquet
     todo: |
-      - Write the table's `description`. What's the grain? What's the
-        population? How was the data collected?
       - No key: trade_id + pfr_id repeats 443 times (a player in several pieces
         of one trade?).
     columns:
