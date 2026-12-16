@@ -119,8 +119,9 @@ relationships (`draft` adds none), and ranges over all seasons.
   primary key, so PFR IDs join `players.pfr_id` (`unique`) through
   relationships without `foreign_key`: documented and drawn, but not
   checked. Multi-column joins are checked one column at a time, not as a pair.
-- **No unique key:** contracts (several rows per player, by design) and
-  ff_opportunity (some rows have no `player_id`).
+- **No unique key:** contracts (several rows per player, by design),
+  ff_opportunity (some rows have no `player_id`) and trades (several rows per
+  trade).
 
 ## data-dict
 

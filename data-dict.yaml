@@ -8797,13 +8797,10 @@ tables:
 
   - name: trades
     description: >-
-      Historical trades of players and draft picks, 2002 onwards. Maintained by
-      Lee Sharpe.
+      Historical trades of players and draft picks, 2002 onwards, with several
+      rows per trade and no unique key. Maintained by Lee Sharpe.
     source:
       parquet: data/trades.parquet
-    todo: |
-      - No key: trade_id + pfr_id repeats 443 times (a player in several pieces
-        of one trade?).
     columns:
       - name: trade_id
         description: >-
