@@ -42,7 +42,7 @@ pfr_passing|nflverse/nflverse-data|pfr_advstats|advstats_season_pass.parquet
 player_stats|nflverse/nflverse-data|stats_player|stats_player_week_{season}.parquet|2001
 team_stats|nflverse/nflverse-data|stats_team|stats_team_week_{season}.parquet|2001
 schedules|nflverse/nflverse-data|schedules|games.parquet
-snap_counts|nflverse/nflverse-data|snap_counts|snap_counts_{season}.parquet
+snap_counts|nflverse/nflverse-data|snap_counts|snap_counts_{season}.parquet|2013
 trades|nflverse/nflverse-data|trades|trades.parquet
 "
 # Described in the dictionary, but not published as parquet yet: dynastyprocess

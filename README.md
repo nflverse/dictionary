@@ -70,6 +70,8 @@ exceptions (`scripts/data.sh` sets them, the table descriptions say so):
   bugs won't be fixed.
 - depth_charts starts in 2025: earlier seasons have a different schema,
   which the dictionary doesn't describe.
+- snap_counts starts in 2013: the 2012 file is empty (its data source
+  moves next offseason).
 - ff_playerids and ff_rankings are skipped until they are published as
   parquet (dynastyprocess only has `.rds` and `.csv`). Their sections have no
   profiles, and `validate-data` reports their missing source (M05).
@@ -117,7 +119,8 @@ relationships (`draft` adds none), and ranges over all seasons.
   primary key, so PFR IDs join `players.pfr_id` (`unique`) through
   relationships without `foreign_key`: documented and drawn, but not
   checked. Multi-column joins are checked one column at a time, not as a pair.
-- **No key by design:** contracts has several rows per player.
+- **No unique key:** contracts (several rows per player, by design) and
+  ff_opportunity (some rows have no `player_id`).
 
 ## data-dict
 

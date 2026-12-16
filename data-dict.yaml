@@ -4226,13 +4226,11 @@ tables:
     description: >-
       Expected fantasy points from the
       [ffopportunity](https://ffopportunity.ffverse.com) model, one row per
-      player and game, 2006 onwards: actual stats, expected stats (`_exp`),
-      their difference (`_diff`) and team totals (`_team`).
+      player and game, 2006 onwards (no unique key: some rows have no
+      `player_id`): actual stats, expected stats (`_exp`), their difference
+      (`_diff`) and team totals (`_team`).
     source:
       parquet: data/ff_opportunity.parquet
-    todo: |
-      - No key: game_id + player_id has 6,700 rows without player_id and 2
-        duplicates.
     columns:
       - name: season
         description: >-
@@ -8679,8 +8677,6 @@ tables:
       Pro-Football-Reference.
     source:
       parquet: data/snap_counts.parquet
-    todo: |
-      - `load_snap_counts()` says 2012 onwards, but the 2012 file has no rows.
     columns:
       - name: game_id
         description: >-
