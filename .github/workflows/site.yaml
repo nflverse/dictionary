@@ -32,7 +32,7 @@ jobs:
       # Downloaded release assets and their manifest. scripts/data.sh only
       # downloads assets whose updated_at or size changed since.
       - name: Restore data cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: cache
           key: data-${{ github.run_id }}
@@ -58,7 +58,7 @@ jobs:
 
       - name: Save data cache
         if: steps.data.outputs.changed == 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: cache
           key: data-${{ github.run_id }}
