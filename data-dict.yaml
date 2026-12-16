@@ -7506,14 +7506,13 @@ tables:
 
   - name: team_stats
     description: >-
-      Weekly team stats, one row per team and game, 2001 onwards. Computed by
-      nflfastR's `calculate_stats()` from the NFL's play-level stats. The 1999
-      and 2000 seasons are still published but not covered here: nflfastR no
-      longer supports them, and they have known bugs that won't be fixed.
+      Weekly team stats, one row per team and game (`game_id` + `team`), 2001
+      onwards. Computed by nflfastR's `calculate_stats()` from the NFL's
+      play-level stats. The 1999 and 2000 seasons are still published but not
+      covered here: nflfastR no longer supports them, and they have known bugs
+      that won't be fixed.
     source:
       parquet: data/team_stats.parquet
-    todo: |
-      - No key: game_id + team is unique, but 1 row has no game_id or team.
     columns:
       - name: season
         description: >-
@@ -7531,6 +7530,7 @@ tables:
         description: >-
           Abbreviation of team
         type: string
+        constraints: [primary_key]
         examples: [ARI, DAL, LA, NYG, WAS]
       - name: season_type
         description: >-
@@ -7545,7 +7545,7 @@ tables:
           The nflverse game id of the form '{season}_{week}_{away
           abbreviation}_{home abbreviation}'.
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
