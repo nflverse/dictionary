@@ -3241,17 +3241,14 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: season
         description: >-
           4 digit number indicating which season(s) the specified combine
           occurred.
         type: number(ordinal)
+        constraints: [primary_key]
         range: [2000, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: draft_year
         description: >-
           Year that player was drafted
@@ -3296,26 +3293,19 @@ tables:
         description: >-
           Full name of player
         type: string
+        constraints: [primary_key]
         examples:
           - Aaron Schobel
           - Frank Romero
           - Justyn Ross
           - Nick Hardwick
           - Zach Kerr
-        todo: |
-          - Specify `constraints`. Some options suggested by the data (distinct
-            count is approximate):
-            - constraints: [required, unique] # values look distinct & present
-            - constraints: [primary_key] # values look distinct & present
-            - constraints: [required] # all values present
       - name: pos
         description: >-
           Position of player
         type: string
+        constraints: [primary_key]
         examples: [C, DT, LS, P, WR]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: school
         description: >-
           College of player
@@ -3382,7 +3372,8 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: otc_id + year_signed + team repeats 15,156 times (one row per
+        contract version?).
     columns:
       - name: player
         description: >-
@@ -3738,7 +3729,8 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: dt + team + gsis_id + pos_abb is unique, but 882,465 rows have
+        no gsis_id.
     columns:
       - name: dt
         description: >-
@@ -3856,16 +3848,13 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: season
         description: >-
           Draft Year
         type: number(ordinal)
+        constraints: [primary_key]
         range: [1980, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: round
         description: >-
           Draft round
@@ -3878,10 +3867,8 @@ tables:
         description: >-
           Draft overall pick
         type: number(ordinal)
+        constraints: [primary_key]
         range: [1, 336]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: team
         description: >-
           Draft team
@@ -4105,28 +4092,23 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: season
         description: >-
           4 digit number indicating to which season(s) the specified timeframe
           belongs to.
         type: number(ordinal)
+        constraints: [primary_key]
         range: [2006, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: season_type
         description: >-
           Regular or Playoffs indicating if the QBR belongs to the regular
           season or the playoffs.
         type: enum
+        constraints: [primary_key]
         values:
           - "Regular"
           - "Playoffs"
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: game_week
         description: >-
           Week level: week of the regular season, or round of the playoffs (1
@@ -4152,10 +4134,8 @@ tables:
         description: >-
           ESPN Player ID
         type: string
+        constraints: [primary_key]
         examples: ["10446", "16974", "3745", "4361529", "9665"]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: gsis_id
         description: >-
           GSIS ID of the player (the nflverse player ID, e.g. gsis_id in
@@ -4333,20 +4313,14 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: mfl_id
         description: >-
           MyFantasyLeague.com ID - this is the primary key for this table and
           is unique and complete. Usually an integer of 5 digits.
         type: string
+        constraints: [primary_key]
         examples: ["0527", "13643", "1854", "6526", "9964"]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data (distinct
-            count is approximate):
-            - constraints: [required, unique] # values look distinct & present
-            - constraints: [primary_key] # values look distinct & present
-            - constraints: [required] # all values present
       - name: sportradar_id
         description: >-
           SportRadar ID - often also called sportsdata_id by other services. A
@@ -4582,7 +4556,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: fp_page
         description: >-
@@ -4604,10 +4577,8 @@ tables:
           fantasy ranking (best = bestball; dynasty; redraft) and what position
           it applies to
         type: string
+        constraints: [primary_key]
         examples: [dynasty-db, dynasty-rb, redraft-lb, weekly-dl, weekly-wr]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: ecr_type
         description: >-
           A two letter identifier combining the ranking type (b = bestball; d =
@@ -4644,10 +4615,8 @@ tables:
         description: >-
           FantasyPros ID
         type: string
+        constraints: [primary_key]
         examples: ["11252", "19418", "25289", "27146", "9451"]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: pos
         description: >-
           Position as tracked by FP
@@ -4815,7 +4784,8 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: game_id + player_id has 6,700 rows without player_id and 2
+        duplicates.
     columns:
       - name: season
         description: >-
@@ -6295,7 +6265,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: ftn_game_id
         description: >-
@@ -6338,13 +6307,8 @@ tables:
         description: >-
           FTN play ID
         type: number(id)
+        constraints: [primary_key]
         examples: [1153538, 1161772, 1172099, 1179873, 1188281]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data (distinct
-            count is approximate):
-            - constraints: [required, unique] # values look distinct & present
-            - constraints: [primary_key] # values look distinct & present
-            - constraints: [required] # all values present
       - name: nflverse_play_id
         description: >-
           Play ID used by nflverse, corresponds to GSIS play ID
@@ -6545,7 +6509,8 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: season + week + team + gsis_id is unique except for 2 duplicate
+        rows.
     columns:
       - name: season
         description: >-
@@ -6688,7 +6653,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: season
         description: >-
@@ -6696,20 +6660,16 @@ tables:
           regular season games that happen in January as well as playoff games
           will occur in the year after this number
         type: number(ordinal)
+        constraints: [primary_key]
         range: [2016, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: season_type
         description: >-
           Either REG or POST
         type: enum
+        constraints: [primary_key]
         values:
           - "REG"
           - "POST"
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: week
         description: >-
           The week of the NFL season the game occurs in. Please note that the
@@ -6717,10 +6677,8 @@ tables:
           expansion in 2021. Please use `game_type` to filter for regular
           season or postseason
         type: number(ordinal)
+        constraints: [primary_key]
         range: [0, 22]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_display_name
         description: >-
           Full name of the player
@@ -6910,7 +6868,7 @@ tables:
         description: >-
           Unique identifier of the player
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples: [00-0019596, 00-0030524, 00-0034577, 00-0036945, 00-0041562]
       - name: player_first_name
         description: >-
@@ -6948,7 +6906,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: season
         description: >-
@@ -6956,20 +6913,16 @@ tables:
           regular season games that happen in January as well as playoff games
           will occur in the year after this number
         type: number(ordinal)
+        constraints: [primary_key]
         range: [2016, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: season_type
         description: >-
           Either REG or POST
         type: enum
+        constraints: [primary_key]
         values:
           - "REG"
           - "POST"
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: week
         description: >-
           The week of the NFL season the game occurs in. Please note that the
@@ -6977,10 +6930,8 @@ tables:
           expansion in 2021. Please use `game_type` to filter for regular
           season or postseason
         type: number(ordinal)
+        constraints: [primary_key]
         range: [0, 22]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_display_name
         description: >-
           Full name of the player
@@ -7109,7 +7060,7 @@ tables:
         description: >-
           Unique identifier of the player
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples: [00-0022044, 00-0032120, 00-0034386, 00-0036963, 00-0041489]
       - name: player_first_name
         description: >-
@@ -7147,7 +7098,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: season
         description: >-
@@ -7155,20 +7105,16 @@ tables:
           regular season games that happen in January as well as playoff games
           will occur in the year after this number
         type: number(ordinal)
+        constraints: [primary_key]
         range: [2016, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: season_type
         description: >-
           Either REG or POST
         type: enum
+        constraints: [primary_key]
         values:
           - "REG"
           - "POST"
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: week
         description: >-
           The week of the NFL season the game occurs in. Please note that the
@@ -7176,10 +7122,8 @@ tables:
           expansion in 2021. Please use `game_type` to filter for regular
           season or postseason
         type: number(ordinal)
+        constraints: [primary_key]
         range: [0, 22]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_display_name
         description: >-
           Full name of the player
@@ -7281,7 +7225,7 @@ tables:
         description: >-
           Unique identifier of the player
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples: [00-0023564, 00-0032104, 00-0035567, 00-0037228, 00-0041052]
       - name: player_first_name
         description: >-
@@ -7343,7 +7287,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: game_id
         description: >-
@@ -7352,7 +7295,7 @@ tables:
           underscore, the home team. This is the primary identifier for a given
           game and is also used in various nflverse dataframes.
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples:
           - 2001_07_TEN_PIT
           - 2009_03_PIT_CIN
@@ -7382,6 +7325,7 @@ tables:
           Field Judge, Side Judge, Back Judge, Replay Official, and Video
           Operator (mostly 2001-2007).
         type: string
+        constraints: [primary_key]
         examples:
           - Back Judge
           - Down Judge
@@ -7393,9 +7337,6 @@ tables:
           - Side Judge
           - Umpire
           - Video Operator
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: jersey_number
         description: >-
           Jersey number of the official. NA if the source has none, e.g. for
@@ -7448,14 +7389,13 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: nflverse_game_id
         description: >-
           nflverse identifier for games. Format is season, week, away_team,
           home_team
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples:
           - 2025_01_CAR_JAX
           - 2025_06_BUF_ATL
@@ -7480,10 +7420,8 @@ tables:
           Numeric play id that when used with game_id and drive provides the
           unique identifier for a single play.
         type: number(id)
+        constraints: [primary_key]
         examples: [87, 1452, 2580, 3506, 5070]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: possession_team
         description: >-
           String abbreviation for the team with possession.
@@ -7757,7 +7695,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: player
         description: >-
@@ -7776,10 +7713,8 @@ tables:
         description: >-
           Player team
         type: string
+        constraints: [primary_key]
         examples: [2TM, DAL, LAC, NYG, WAS]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: pass_attempts
         description: >-
           Pass attempts
@@ -7836,18 +7771,14 @@ tables:
         description: >-
           Season
         type: number(ordinal)
+        constraints: [primary_key]
         range: [2018, 2026]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: pfr_id
         description: >-
           PFR player ID
         type: string
+        constraints: [primary_key]
         examples: [AkerCa00, GodwCh00, MannBr01, SchaMa00, ZylsBr00]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: pocket_time
         description: >-
           Average time in pocket
@@ -8015,7 +7946,7 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: game_id + player_id is unique, but 544 rows have no player_id.
     columns:
       - name: player_id
         description: >-
@@ -9225,7 +9156,7 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: game_id + team is unique, but 1 row has no game_id or team.
     columns:
       - name: season
         description: >-
@@ -10781,13 +10712,12 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: game_id
         description: >-
           nflfastR game ID
         type: string
-        constraints: [foreign_key]
+        constraints: [foreign_key, primary_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
@@ -10853,10 +10783,8 @@ tables:
         description: >-
           Player PFR ID
         type: string
+        constraints: [primary_key]
         examples: [AdamDa01, EmmaNi00, MartJa02, ReveSh00, YuroBe00]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: position
         description: >-
           Position of player
@@ -10939,7 +10867,8 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
+      - No key: trade_id + pfr_id repeats 443 times (a player in several pieces
+        of one trade?).
     columns:
       - name: trade_id
         description: >-
