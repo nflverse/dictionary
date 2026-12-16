@@ -1,0 +1,5 @@
+# Release assets downloaded for draft and validation
+data/
+# Rendered site
+_site/
+.Rhistory

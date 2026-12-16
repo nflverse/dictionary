@@ -4,8 +4,29 @@ One data dictionary for every nflverse dataset, written in
 [data-dict.yaml](https://github.com/tidyverse/data-dict) and published at
 `nflverse.com/dictionary/`.
 
-**Status:** planning. This README records the decisions and context so far.
-Nothing is implemented yet.
+**Status:** prototype. pbp, players and rosters are drafted, with column
+descriptions from nflreadr, keys and relationships, and validate against the
+current data. Their remaining `todo`s and the other 20 datasets are open.
+
+## Working on the dictionary
+
+Needs the data-dict CLI (`uv tool install data-dict-yaml==0.0.3`) and R with
+arrow and jsonlite.
+
+```sh
+scripts/download.sh                    # release assets -> data/<dataset>.parquet
+data-dict validate-spec data-dict.yaml # the YAML alone
+data-dict validate-data data-dict.yaml # names, types, values, keys vs. data/
+mkdir -p _site && data-dict render data-dict.yaml -o _site/index.html
+```
+
+`data/` and `_site/` are git-ignored. Every open `todo` is reported as an
+S31 warning; that list is the remaining work.
+
+To add a dataset: add it to `scripts/download.sh` and `scripts/migrate.R`,
+then `scripts/download.sh <dataset>`, `data-dict draft data/<dataset>.parquet
+-o data-dict.yaml` (appends a table, leaves the rest of the file alone) and
+`Rscript scripts/migrate.R`.
 
 ## Context: the nflverse.com hub
 
@@ -30,7 +51,7 @@ This repo is part of a larger plan for nflverse.com:
 
 ## Why a separate repo
 
-Today the dictionaries are 26 CSV files and 2 JSON files in
+Today the dictionaries are 23 CSV files and 2 JSON files in
 [`nflreadr/data-raw`](https://github.com/nflverse/nflreadr/tree/main/data-raw),
 turned into package data by `build_data_dictionaries.R` and exported to
 nflreadpy by `data_export_for_nflreadpy.R`. A fix reaches users only with an
@@ -56,28 +77,82 @@ The scheduled schema check (below) catches a missed second one.
 
 ## Plan
 
-1. **Migration.** Write a script that converts the 28 nflreadr files to
-   `data-dict.yaml`, taking types from `data-dict draft` on the released
-   parquet files and descriptions from the existing files.
+1. **Migration.** Port the 23 current nflreadr dictionaries (legacy ones are
+   dropped, see below) into one `data-dict.yaml`. Before migrating
+   everything, prototype pbp, players and rosters with their keys and
+   relationships. Per dataset:
+   1. `scripts/download.sh` saves the latest season's file (or the only
+      file) as `data/<dataset>.parquet`. nflverse doesn't mix schemas across
+      seasons, so one season stands for all of them.
+   2. `data-dict draft data/<dataset>.parquet` makes one table, named after
+      the file, with `source` set to it, inferred types, observed ranges, ~5
+      examples per column and `todo` notes (descriptions, enum candidates,
+      suggested constraints, primary key).
+   3. `scripts/migrate.R` copies column descriptions from the old CSV/JSON
+      files, matched by column name, and reports columns present on only one
+      side. Safe to rerun: it only fills columns that still have the
+      description `todo`.
+   4. By hand: table descriptions (grain, population, seasons covered),
+      enum candidates, constraints and the primary key, foreign keys and
+      relationships (`draft` adds none), and checking the inferred types.
+   5. Widen ranges that `draft` took from a single season (e.g. `season`
+      in pbp to `[1999, .inf]`), or older seasons read as out of range.
 2. **CI.** Run `data-dict validate-spec` on every PR, so a broken dictionary
    can't merge.
-3. **Publishing.** A workflow runs `data-dict render-spec` on every push to
+3. **Publishing.** A workflow runs `data-dict render` on every push to
    main and deploys the HTML with GitHub Pages. This repo has no custom
    domain, so once `nflverse.github.io` owns nflverse.com, Pages serves it at
    `nflverse.com/dictionary/` automatically. The hub's Data page only links
    into it and never needs rebuilding when the dictionary changes. (Until the
    hub exists, the page is at nflverse.github.io/dictionary/.)
 4. **Validation.** A scheduled job here (or a dispatch from Ben's droplet after
-   data updates) runs `data-dict validate-meta` (names and types) against the
-   released parquet files and reports to status.nflverse.com. The producer
-   workflows don't change. Schema checks on everything; `validate-data`
-   (values) on the current season only, since all pbp seasons are heavy.
-   Failures warn rather than block, since some upstream sources change columns
-   without notice. This replaces nflreadr's manual `data-raw/dictionary_check.R`.
+   data updates) downloads the release assets and runs `data-dict
+   validate-meta` (names and types) and `data-dict validate-data` (values,
+   keys) on them, then reports to status.nflverse.com. data-dict reads only
+   local parquet files (a `source` is a path relative to the dictionary file;
+   it can't fetch URLs). For datasets released per season, only the latest
+   season is checked: schemas don't differ between seasons, and that keeps
+   the pbp download small. `scripts/download.sh` saves every file under a
+   name without the season (`data/pbp.parquet`), so `source` paths never
+   change. The producer workflows don't change. Failures warn rather
+   than block, since some upstream sources change columns without notice.
+   This replaces nflreadr's manual `data-raw/dictionary_check.R`.
 5. **Packages.** nflreadr's `build_data_dictionaries.R` and the nflreadpy export
    read this repo's `data-dict export-spec` JSON instead of the CSV files. The
    packages' dictionaries are as current as their last release; the website
-   and status page are always live.
+   and status page are always live. The export format can change before
+   data-dict 1.0, so the packages pin the CLI version too, and each has a
+   small test that parses the export.
+
+## One file
+
+The dictionary is a single `data-dict.yaml`. data-dict has no includes ("A
+dictionary is a single YAML file"), and relationships need all tables in the
+same file. Expect a long file (pbp alone has about 370 columns); keep tables
+in a fixed order and group relationships at the end.
+
+## Keys
+
+Tables can have more than one key column, and joins can span several
+columns. Checked in the data-dict source (v0.0.3) and in the prototype:
+
+- **Composite primary keys:** mark each column `primary_key`, e.g. `game_id`
+  and `play_id` in pbp. `validate-data` checks that the combination is unique
+  (check D02 on both columns together). `primary_key` implies `required`, so
+  key columns can't have nulls.
+- **Multi-column joins:** `join: participation.game_id = pbp.game_id AND
+  participation.play_id = pbp.play_id` parses (`AND` between any number of
+  conditions).
+- **Several foreign keys per table:** any number of columns can be
+  `foreign_key`, each with its own relationship. pbp has 48 (the
+  `*_player_id` columns plus `passer_id`, `rusher_id`, `receiver_id`, `id`,
+  `fantasy_id`), all to `players.gsis_id`, and each is checked (D05).
+- **Limitation:** a composite foreign key is checked column by column, not as
+  a pair. Every participation `play_id` must exist somewhere in pbp's
+  `play_id`, but the `(game_id, play_id)` pair itself isn't checked. Cardinality
+  checks (S06) accept a multi-column join if any column on the "one" side is a
+  key. Consider opening a data-dict issue for checking composite foreign keys
+  as tuples.
 
 ## Existing dictionaries in nflreadr
 
@@ -91,11 +166,15 @@ Some dictionaries document fields nested in list/struct columns as
 [`struct` fields](https://data-dict.tidyverse.org/spec.html#struct-fields), reached as
 `parent.child`.
 
-Files: combine, contracts, depth_charts, draft_picks, espn_qbr, ff_playerids,
-ff_rankings, ffopps, ftn_charting, injuries, nextgenstats, officials,
-participation, pbp, pfr_passing, player_stats (JSON), players, playerstats,
-playerstats_def, roster_status, rosters, schedules, snap_counts, team_stats
+Files to migrate (23): combine, contracts, depth_charts, draft_picks,
+espn_qbr, ff_playerids, ff_rankings, ffopps, ftn_charting, injuries,
+nextgenstats, officials, participation, pbp, pfr_passing, player_stats
+(JSON), players, roster_status, rosters, schedules, snap_counts, team_stats
 (JSON), trades.
+
+Not migrated: legacy data isn't documented here. `playerstats` and
+`playerstats_def` describe the old player stats, replaced by `player_stats`
+(JSON).
 
 ## data-dict notes
 
@@ -104,10 +183,19 @@ playerstats_def, roster_status, rosters, schedules, snap_counts, team_stats
   workflows and expect format changes.
 - Install: prebuilt binaries via the installer script on the releases page, or
   `uv tool install data-dict-yaml`.
-- Commands we need: `draft`, `validate-spec`, `validate-meta`, `validate-data`,
-  `render-spec`, `export-spec` (also `render-report` for an HTML validation
-  report, `translate` for assertions in R/Python/SQL).
-- **Theming:** `render-spec` has no theming options yet. brand.yml support and
+- Commands we need (from `data-dict --help`, v0.0.3): `draft`,
+  `validate-spec`, `validate-meta`, `validate-data`, `render` (the docs also
+  call it `render-spec`), `export-spec`. Also: `describe` (summarise a
+  parquet file or column), `export-data`, `translate` (assertions in
+  R/Python/SQL), `spec`, `skill-create`. There's no `render-report`: the
+  validate commands take `--html <file>` for an HTML report and `--json`.
+- `render -o <file>` fails if the output folder doesn't exist.
+- Data sources: local parquet files only. The spec allows globs in `source`,
+  but v0.0.3 doesn't support them (`Cannot open file`), so each table points
+  at one file.
+- Spec version 0.1.0, CLI v0.0.3 (August 2026). Breaking changes are expected
+  before 1.0.
+- **Theming:** `render` has no theming options yet. brand.yml support and
   custom CSS are planned in
   [tidyverse/data-dict#196](https://github.com/tidyverse/data-dict/issues/196)
   (open since August 2026; Hadley: "we should make it support brand-yml").
@@ -121,4 +209,3 @@ playerstats_def, roster_status, rosters, schedules, snap_counts, team_stats
 - Should a failed validation ever block a release, or only warn?
 - Run the scheduled checks here on a cron, or dispatch them from Ben's droplet
   after the data workflows finish?
-- One `data-dict.yaml` file or a directory with one file per table?

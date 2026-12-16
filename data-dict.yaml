@@ -1,0 +1,4430 @@
+$version: 0.1.0
+$learn_more: https://data-dict.tidyverse.org/
+
+todo: |
+  - Write a `description` of the dataset.
+
+tables:
+  - name: pbp
+    source:
+      parquet: data/pbp.parquet
+    todo: |
+      - Write the table's `description`. What's the grain? What's the
+        population? How was the data collected?
+    columns:
+      - name: play_id
+        description: >-
+          Numeric play id that when used with game_id and drive provides the
+          unique identifier for a single play.
+        type: number(id)
+        constraints: [primary_key]
+        examples: [87, 1452, 2580, 3560, 5070]
+      - name: game_id
+        description: >-
+          Ten digit identifier for NFL game.
+        type: string
+        constraints: [primary_key]
+        examples:
+          - 2026_01_BAL_IND
+          - 2026_04_LAC_SEA
+          - 2026_08_LAC_LA
+          - 2026_11_MIN_SF
+          - 2026_14_TB_BAL
+      - name: old_game_id
+        description: >-
+          Legacy NFL game ID.
+        type: string
+        examples:
+          - "2026090900"
+          - "2026100406"
+          - "2026110102"
+          - "2026112204"
+          - "2026121400"
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: home_team
+        description: >-
+          String abbreviation for the home team.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: away_team
+        description: >-
+          String abbreviation for the away team.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: season_type
+        description: >-
+          'REG' or 'POST' indicating if the game belongs to regular or post
+          season.
+        type: string
+        examples: [REG]
+        todo: |
+          - Only 1 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: week
+        description: >-
+          Season week.
+        type: number
+        range: [1, 14]
+        examples: [1, 4, 8, 11, 14]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: posteam
+        description: >-
+          String abbreviation for the team with possession.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: posteam_type
+        description: >-
+          String indicating whether the posteam team is home or away.
+        type: string
+        examples: [away, home]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: defteam
+        description: >-
+          String abbreviation for the team on defense.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: side_of_field
+        description: >-
+          String abbreviation for which team's side of the field the team with
+          possession is currently on.
+        type: string
+        examples: ["50", CLE, LA, NYG, WAS]
+      - name: yardline_100
+        description: >-
+          Numeric distance in the number of yards from the opponent's endzone
+          for the posteam.
+        type: number
+        range: [1, 99]
+        examples: [1, 27, 53, 73, 99]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: game_date
+        description: >-
+          Date of the game.
+        type: string
+        examples: [2026-09-09, 2026-10-05, 2026-11-01, 2026-11-22, 2026-12-14]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: quarter_seconds_remaining
+        description: >-
+          Numeric seconds remaining in the quarter.
+        type: number
+        range: [0, 900]
+        examples: [3, 204, 419, 612, 890]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: half_seconds_remaining
+        description: >-
+          Numeric seconds remaining in the half.
+        type: number
+        range: [0, 1800]
+        examples: [3, 466, 1027, 1333, 1794]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: game_seconds_remaining
+        description: >-
+          Numeric seconds remaining in the game.
+        type: number
+        range: [0, 3600]
+        examples: [55, 1228, 2095, 2841, 3596]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: game_half
+        description: >-
+          String indicating which half the play is in, either Half1, Half2, or
+          Overtime.
+        type: string
+        examples: [Half1, Half2, Overtime]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: quarter_end
+        description: >-
+          Binary indicator for whether or not the row of the data is marking
+          the end of a quarter.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: drive
+        description: >-
+          Numeric drive number in the game.
+        type: number
+        range: [1, 32]
+        examples: [1, 9, 17, 24, 32]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: sp
+        description: >-
+          Binary indicator for whether or not a score occurred on the play.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: qtr
+        description: >-
+          Quarter of the game (5 is overtime).
+        type: number
+        range: [1, 5]
+        examples: [1, 2, 3, 4, 5]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: down
+        description: >-
+          The down for the given play.
+        type: number
+        range: [1, 4]
+        examples: [1, 2, 3, 4]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: goal_to_go
+        description: >-
+          Binary indicator for whether or not the posteam is in a goal down
+          situation.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: time
+        description: >-
+          Time at start of play provided in string format as minutes:seconds
+          remaining in the quarter.
+        type: string
+        examples: ["00:03", "03:22", "07:23", "10:29", "14:45"]
+      - name: yrdln
+        description: >-
+          String indicating the current field position for a given play.
+        type: string
+        examples: [ARI 26, DEN 14, LAC 18, NYJ 6, WAS 7]
+      - name: ydstogo
+        description: >-
+          Numeric yards in distance from either the first down marker or the
+          endzone in goal down situations.
+        type: number
+        range: [0, 43]
+        examples: [0, 11, 21, 29, 43]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: ydsnet
+        description: >-
+          Numeric value for total yards gained on the given drive.
+        type: number
+        range: [-29, 99]
+        examples: [-29, 10, 42, 67, 99]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: desc
+        description: >-
+          Detailed string description for the given play.
+        type: string
+        examples:
+          - "(10:06) 18-C.Williams pass incomplete short middle to 87-S.Roush (26-…"
+          - "(14:52) 16-T.Lawrence pass short right to 87-N.Boerkircher to JAX 37 …"
+          - "(5:21) (Shotgun) 11-C.Keenum pass incomplete deep right to 14-K.Raymo…"
+          - "(9:11) 32-T.Henderson up the middle to PIT 39 for 1 yard (90-T.Watt)."
+          - "Timeout #3 by ATL at 00:29."
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: play_type
+        description: >-
+          String indicating the type of play: pass (includes sacks), run
+          (includes scrambles), punt, field_goal, kickoff, extra_point,
+          qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for
+          rows indicating end of play.
+        type: string
+        examples:
+          - extra_point
+          - field_goal
+          - kickoff
+          - no_play
+          - pass
+          - punt
+          - qb_kneel
+          - qb_spike
+          - run
+        todo: |
+          - Only 9 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: yards_gained
+        description: >-
+          Numeric yards gained (or lost) by the possessing team, excluding
+          yards gained via fumble recoveries and laterals.
+        type: number
+        range: [-20, 91]
+        examples: [-20, 7, 34, 56, 91]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: shotgun
+        description: >-
+          Binary indicator for whether or not the play was in shotgun
+          formation.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: no_huddle
+        description: >-
+          Binary indicator for whether or not the play was in no_huddle
+          formation.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: qb_dropback
+        description: >-
+          Binary indicator for whether or not the QB dropped back on the play
+          (pass attempt, sack, or scrambled).
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: qb_kneel
+        description: >-
+          Binary indicator for whether or not the QB took a knee.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: qb_spike
+        description: >-
+          Binary indicator for whether or not the QB spiked the ball.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: qb_scramble
+        description: >-
+          Binary indicator for whether or not the QB scrambled.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: pass_length
+        description: >-
+          String indicator for pass length: short or deep.
+        type: string
+        examples: [deep, short]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: pass_location
+        description: >-
+          String indicator for pass location: left, middle, or right.
+        type: string
+        examples: [left, middle, right]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: air_yards
+        description: >-
+          Numeric value for distance in yards perpendicular to the line of
+          scrimmage at where the targeted receiver either caught or didn't
+          catch the ball.
+        type: number
+        range: [-20, 60]
+        examples: [-20, 4, 24, 40, 60]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: yards_after_catch
+        description: >-
+          Numeric value for distance in yards perpendicular to the yard line
+          where the receiver made the reception to where the play ended.
+        type: number
+        range: [-12, 83]
+        examples: [-12, 11, 29, 45, 83]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: run_location
+        description: >-
+          String indicator for location of run: left, middle, or right.
+        type: string
+        examples: [left, middle, right]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: run_gap
+        description: >-
+          String indicator for line gap of run: end, guard, or tackle
+        type: string
+        examples: [end, guard, tackle]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: field_goal_result
+        description: >-
+          String indicator for result of field goal attempt: made, missed, or
+          blocked.
+        type: string
+        examples: [blocked, made, missed]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: kick_distance
+        description: >-
+          Numeric distance in yards for kickoffs, field goals, and punts.
+        type: number
+        range: [-2, 86]
+        examples: [-2, 24, 45, 61, 86]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: extra_point_result
+        description: >-
+          String indicator for the result of the extra point attempt: good,
+          failed, blocked, safety (touchback in defensive endzone is 1 point
+          apparently), or aborted.
+        type: string
+        examples: [blocked, failed, good]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: two_point_conv_result
+        description: >-
+          String indicator for result of two point conversion attempt: success,
+          failure, safety (touchback in defensive endzone is 1 point
+          apparently), or return.
+        type: string
+        examples: [failure, success]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: home_timeouts_remaining
+        description: >-
+          Numeric timeouts remaining in the half for the home team.
+        type: number
+        range: [0, 3]
+        examples: [0, 1, 2, 3]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: away_timeouts_remaining
+        description: >-
+          Numeric timeouts remaining in the half for the away team.
+        type: number
+        range: [0, 3]
+        examples: [0, 1, 2, 3]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: timeout
+        description: >-
+          Binary indicator for whether or not a timeout was called by either
+          team.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: timeout_team
+        description: >-
+          String abbreviation for which team called the timeout.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: td_team
+        description: >-
+          String abbreviation for which team scored the touchdown.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: td_player_name
+        description: >-
+          String name of the player who scored a touchdown.
+        type: string
+        examples: [A.Barner, D.Vele, J.Royals, Q.Judkins, X.Gipson]
+      - name: td_player_id
+        description: >-
+          Unique identifier of the player who scored a touchdown.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0029604, 00-0036244, 00-0038994, 00-0040122, 00-0041562]
+      - name: posteam_timeouts_remaining
+        description: >-
+          Number of timeouts remaining for the possession team.
+        type: number
+        range: [0, 3]
+        examples: [0, 1, 2, 3]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: defteam_timeouts_remaining
+        description: >-
+          Number of timeouts remaining for the team on defense.
+        type: number
+        range: [0, 3]
+        examples: [0, 1, 2, 3]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: total_home_score
+        description: >-
+          Score for the home team at the start of the play.
+        type: number
+        range: [0, 52]
+        examples: [0, 15, 27, 36, 52]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_score
+        description: >-
+          Score for the away team at the start of the play.
+        type: number
+        range: [0, 59]
+        examples: [0, 15, 27, 37, 59]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: posteam_score
+        description: >-
+          Score the posteam at the start of the play.
+        type: number
+        range: [0, 58]
+        examples: [0, 15, 27, 37, 58]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: defteam_score
+        description: >-
+          Score the defteam at the start of the play.
+        type: number
+        range: [0, 59]
+        examples: [0, 14, 27, 37, 59]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: score_differential
+        description: >-
+          Score differential between the posteam and defteam at the start of
+          the play.
+        type: number
+        range: [-38, 37]
+        examples: [-38, -17, 2, 17, 37]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: posteam_score_post
+        description: >-
+          Score for the posteam at the end of the play.
+        type: number
+        range: [0, 59]
+        examples: [0, 15, 28, 38, 59]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: defteam_score_post
+        description: >-
+          Score for the defteam at the end of the play.
+        type: number
+        range: [0, 59]
+        examples: [0, 14, 27, 37, 59]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: score_differential_post
+        description: >-
+          Score differential between the posteam and defteam at the end of the
+          play.
+        type: number
+        range: [-38, 38]
+        examples: [-38, -16, 2, 17, 38]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: no_score_prob
+        description: >-
+          Predicted probability of no score occurring for the rest of the half
+          based on the expected points model.
+        type: number
+        range: [0, 1]
+        examples:
+          - 0.0002786122712741783
+          - 0.00862688466727253
+          - 0.04541517234054013
+          - 0.12820431887391004
+          - 0.9312829083922305
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: opp_fg_prob
+        description: >-
+          Predicted probability of the defteam scoring a FG next. 'Next' in
+          this context means the next score in the same game half.
+        type: number
+        range: [0, 0.34805913465206983]
+        examples:
+          - 0.0019440931909322347
+          - 0.03646930493986771
+          - 0.10434995744145686
+          - 0.14430199894553666
+          - 0.28607293738528977
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: opp_safety_prob
+        description: >-
+          Predicted probability of the defteam scoring a safety next. 'Next' in
+          this context means the next score in the same game half.
+        type: number
+        range: [0, 0.26271970536233324]
+        examples:
+          - 0.0001047664486670619
+          - 0.0005892520382344994
+          - 0.0010574926766959403
+          - 0.002059481643173624
+          - 0.0252103165327804
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: opp_td_prob
+        description: >-
+          Predicted probability of the defteam scoring a TD next. 'Next' in
+          this context means the next score in the same game half.
+        type: number
+        range: [0, 0.47491402805475025]
+        examples:
+          - 0.0017310518933611018
+          - 0.07443121909814035
+          - 0.15874229871359236
+          - 0.22327171303761922
+          - 0.4094053334019195
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: fg_prob
+        description: >-
+          Predicted probability of the posteam scoring a FG next. 'Next' in
+          this context means the next score in the same game half.
+        type: number
+        range: [0, 0.9939823610078682]
+        examples:
+          - 0.05997274373684288
+          - 0.20723598394096873
+          - 0.25137253779194113
+          - 0.3106489685353434
+          - 0.9321845530730721
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: safety_prob
+        description: >-
+          Predicted probability of the posteam scoring a safety next. 'Next' in
+          this context means the next score in the same game half.
+        type: number
+        range: [0, 0.019674530661688408]
+        examples:
+          - 0.00014740228519800655
+          - 0.001770849171860515
+          - 0.0029126477843801906
+          - 0.004078188931402626
+          - 0.010199895536524962
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: td_prob
+        description: >-
+          Predicted probability of the posteam scoring a TD next. 'Next' in
+          this context means the next score in the same game half.
+        type: number
+        range: [0, 0.9217751387737769]
+        examples:
+          - 0.0003958875028186276
+          - 0.2587163619248115
+          - 0.3270804123605732
+          - 0.40072306548978076
+          - 0.8184960696158703
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: extra_point_prob
+        description: >-
+          Predicted probability of the posteam scoring an extra point.
+        type: number
+        range: [0, 0.98422]
+        examples: [0, 0.80181, 0.91703, 0.95049, 0.98422]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: two_point_conversion_prob
+        description: >-
+          Predicted probability of the posteam scoring the two point
+          conversion.
+        type: number
+        range: [0, 0.58]
+        examples: [0, 0.2, 0.49, 0.58]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: ep
+        description: >-
+          Using the scoring event probabilities, the estimated expected points
+          with respect to the possession team for the given play.
+        type: number
+        range: [-2.696863569288276, 5.670765860074737]
+        examples:
+          - -2.134998016524299
+          - 0.8066256442197817
+          - 1.361647031200952
+          - 1.9631374822843792
+          - 5.335033130762583
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: epa
+        description: >-
+          Expected points added (EPA) by the posteam for the given play.
+        type: number
+        range: [-9.693531969295092, 6.153286616782372]
+        examples:
+          - -5.246338721525503
+          - -0.48415103593564185
+          - -0.1524000173765444
+          - 0.26064763278655256
+          - 2.805040727861848
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: total_home_epa
+        description: >-
+          Cumulative total EPA for the home team in the game so far.
+        type: number
+        range: [-38.631539402280154, 35.556735114648816]
+        examples:
+          - -27.181963670842844
+          - -3.788599055238855
+          - 1.4165495335630867
+          - 7.426191695328434
+          - 34.28319500948867
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_epa
+        description: >-
+          Cumulative total EPA for the away team in the game so far.
+        type: number
+        range: [-35.556735114648816, 38.631539402280154]
+        examples:
+          - -19.300026590978913
+          - -4.2843802212178055
+          - 1.1549928118510262
+          - 4.603571866451029
+          - 27.335299050130253
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_rush_epa
+        description: >-
+          Cumulative total rushing EPA for the home team in the game so far.
+        type: number
+        range: [-14.800054098116357, 16.158955007474088]
+        examples:
+          - -12.062245324913285
+          - -1.3606557043667122
+          - 0.6194113919097486
+          - 2.611473867593207
+          - 12.230253471349132
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_rush_epa
+        description: >-
+          Cumulative total rushing EPA for the away team in the game so far.
+        type: number
+        range: [-16.158955007474088, 14.800054098116357]
+        examples:
+          - -14.531634308367423
+          - -2.9055823867169166
+          - -0.12047827859358823
+          - 2.2695958899041058
+          - 13.03863427874241
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_pass_epa
+        description: >-
+          Cumulative total passing EPA for the home team in the game so far.
+        type: number
+        range: [-31.244909522617853, 30.42191617377094]
+        examples:
+          - -28.028697151711114
+          - -3.8743526485820596
+          - 0.2798072229170568
+          - 3.934247072837719
+          - 22.395514641172397
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_pass_epa
+        description: >-
+          Cumulative total passing EPA for the away team in the game so far.
+        type: number
+        range: [-30.42191617377094, 31.244909522617853]
+        examples:
+          - -24.07736520571519
+          - -5.056701391549576
+          - 0.0020181666969096845
+          - 4.0146710786125865
+          - 18.496812914359413
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: air_epa
+        description: >-
+          EPA from the air yards alone. For completions this represents the
+          actual value provided through the air. For incompletions this
+          represents the hypothetical value that could've been added through
+          the air if the pass was completed.
+        type: number
+        range: [-4.528390733993773, 6.7119595618683325]
+        examples:
+          - -4.528390733993773
+          - -0.361579678486895
+          - 0.3725349163003995
+          - 0.8766109788766947
+          - 4.099697769029347
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: yac_epa
+        description: >-
+          EPA from the yards after catch alone. For completions this represents
+          the actual value provided after the catch. For incompletions this
+          represents the difference between the hypothetical air_epa and the
+          play's raw observed EPA (how much the incomplete pass cost the
+          posteam).
+        type: number
+        range: [-10.38364724689572, 6.876165313368819]
+        examples:
+          - -6.94508880528041
+          - -1.2602874781537112
+          - 0.24683389789748222
+          - 0.7195519454385668
+          - 4.4436885494273675
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: comp_air_epa
+        description: >-
+          EPA from the air yards alone only for completions.
+        type: number
+        range: [-4.528390733993773, 4.927462147879673]
+        examples:
+          - -4.528390733993773
+          - -0.4246301562266021
+          - 0.2006511033873961
+          - 0.6994402268320603
+          - 3.4359297128746755
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: comp_yac_epa
+        description: >-
+          EPA from the yards after catch alone only for completions.
+        type: number
+        range: [-7.147885860254193, 6.876165313368819]
+        examples:
+          - -2.89811209267782
+          - 0.1568360482309228
+          - 0.5088895527765347
+          - 0.958578743416056
+          - 4.4436885494273675
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: total_home_comp_air_epa
+        description: >-
+          Cumulative total completions air EPA for the home team in the game so
+          far.
+        type: number
+        range: [-21.04182036711985, 16.616129173804595]
+        examples:
+          - -12.383031081620585
+          - -1.4158034783094287
+          - 0.7878174017604336
+          - 3.1663201964066543
+          - 12.402831858483433
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_comp_air_epa
+        description: >-
+          Cumulative total completions air EPA for the away team in the game so
+          far.
+        type: number
+        range: [-16.616129173804595, 21.04182036711985]
+        examples:
+          - -14.094309063761822
+          - -2.471291008080874
+          - 0.15787022685440077
+          - 2.1475008013234045
+          - 11.105482633064382
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_comp_yac_epa
+        description: >-
+          Cumulative total completions yac EPA for the home team in the game so
+          far.
+        type: number
+        range: [-19.029835252120844, 20.173185929686614]
+        examples:
+          - -18.463442647890748
+          - -2.1044096205848084
+          - 0.6833628684551705
+          - 2.9957228695079614
+          - 18.29885592302293
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_comp_yac_epa
+        description: >-
+          Cumulative total completions yac EPA for the away team in the game so
+          far.
+        type: number
+        range: [-20.173185929686614, 19.029835252120844]
+        examples:
+          - -14.546128910012358
+          - -1.6633115941941843
+          - 0.3854124295965295
+          - 3.0218441512459866
+          - 17.60190102835059
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_raw_air_epa
+        description: >-
+          Cumulative total raw air EPA for the home team in the game so far.
+        type: number
+        range: [-36.12208936518967, 30.810264659696482]
+        examples:
+          - -35.21654420406003
+          - -5.30480115537296
+          - 0.36567915393682227
+          - 4.1394799647996185
+          - 16.747473328539968
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_raw_air_epa
+        description: >-
+          Cumulative total raw air EPA for the away team in the game so far.
+        type: number
+        range: [-30.810264659696482, 36.12208936518967]
+        examples:
+          - -21.642989438713773
+          - -4.884358976906212
+          - 0.33437924950313114
+          - 2.4235642823282952
+          - 21.962227839815277
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_raw_yac_epa
+        description: >-
+          Cumulative total raw yac EPA for the home team in the game so far.
+        type: number
+        range: [-48.80972619750377, 42.25779835574725]
+        examples:
+          - -28.926998051418106
+          - -3.3664403908024076
+          - 0.05867314300477408
+          - 3.871248460442531
+          - 24.613582153364664
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_raw_yac_epa
+        description: >-
+          Cumulative total raw yac EPA for the away team in the game so far.
+        type: number
+        range: [-42.25779835574725, 48.80972619750377]
+        examples:
+          - -35.36902121449915
+          - -6.541708819171985
+          - -0.7486844525818765
+          - 4.189818804367477
+          - 32.21849513641011
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: wp
+        description: >-
+          Estimated win probabiity for the posteam given the current situation
+          at the start of the given play.
+        type: number
+        range: [0.00005069850158179179, 0.999963641166687]
+        examples:
+          - 0.0000776776869315654
+          - 0.23096346855163574
+          - 0.546085000038147
+          - 0.7394917607307434
+          - 0.9999172687530518
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: def_wp
+        description: >-
+          Estimated win probability for the defteam.
+        type: number
+        range: [0.00003635883331298828, 0.9999493014984182]
+        examples:
+          - 0.0000776776869315654
+          - 0.29822176694869995
+          - 0.4754289388656616
+          - 0.7341575026512146
+          - 0.999752321455162
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: home_wp
+        description: >-
+          Estimated win probability for the home team.
+        type: number
+        range: [0, 1]
+        examples:
+          - 0.00023300162865780294
+          - 0.29822176694869995
+          - 0.6188159584999084
+          - 0.7757306098937988
+          - 0.9999172687530518
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: away_wp
+        description: >-
+          Estimated win probability for the away team.
+        type: number
+        range: [0, 1]
+        examples:
+          - 0.0000776776869315654
+          - 0.22442877292633057
+          - 0.44328993558883667
+          - 0.6330505013465881
+          - 0.9998979568481445
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: wpa
+        description: >-
+          Win probability added (WPA) for the posteam.
+        type: number
+        range: [-0.5083709657657924, 0.6801190674304962]
+        examples:
+          - -0.12456309795379639
+          - -0.01567697525024414
+          - -0.00036507658660411835
+          - 0.011500537395477295
+          - 0.13469627499580383
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: vegas_wpa
+        description: >-
+          Win probability added (WPA) for the posteam: spread_adjusted model.
+        type: number
+        range: [-0.5808494239145666, 0.7874060243136255]
+        examples:
+          - -0.3216091752914696
+          - -0.0069993593847131885
+          - 0.00022258476975606928
+          - 0.011844426115784443
+          - 0.15639742976033788
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: vegas_home_wpa
+        description: >-
+          Win probability added (WPA) for the home team: spread_adjusted model.
+        type: number
+        range: [-0.7874060243136255, 0.6582414006379986]
+        examples:
+          - -0.18935571320322342
+          - -0.007959859033840999
+          - 0.000004475968229056271
+          - 0.0069265748485467515
+          - 0.10559639950114813
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: home_wp_post
+        description: >-
+          Estimated win probability for the home team at the end of the play.
+        type: number
+        range: [0, 1]
+        examples:
+          - 0.00023300162865780294
+          - 0.29822176694869995
+          - 0.5888702273368835
+          - 0.7676443159580231
+          - 0.9999172687530518
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: away_wp_post
+        description: >-
+          Estimated win probability for the away team at the end of the play.
+        type: number
+        range: [0, 1]
+        examples:
+          - 0.0000776776869315654
+          - 0.2271849513053894
+          - 0.45416468381881714
+          - 0.6388383507728577
+          - 0.999752321455162
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: vegas_wp
+        description: >-
+          Estimated win probabiity for the posteam given the current situation
+          at the start of the given play, incorporating pre-game Vegas line.
+        type: number
+        range: [0.0000012523239939381156, 1]
+        examples:
+          - 0.0001886659456655322
+          - 0.25902594137378926
+          - 0.5102072288791237
+          - 0.7297347696198337
+          - 0.9999903642092581
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: vegas_home_wp
+        description: >-
+          Estimated win probability for the home team incorporating pre-game
+          Vegas line.
+        type: number
+        range: [0, 1]
+        examples:
+          - 0.000035828720647113066
+          - 0.3004659803689115
+          - 0.5502169803576823
+          - 0.7887735427829674
+          - 0.9999903642092581
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_rush_wpa
+        description: >-
+          Cumulative total rushing WPA for the home team in the game so far.
+        type: number
+        range: [-0.8564694876325403, 0.7408719125646239]
+        examples:
+          - -0.5844595215594091
+          - -0.09563039243221283
+          - -0.007903276760280131
+          - 0.08097358890205619
+          - 0.33006983481694707
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_rush_wpa
+        description: >-
+          Cumulative total rushing WPA for the away team in the game so far.
+        type: number
+        range: [-0.7408719125646239, 0.8564694876325403]
+        examples:
+          - -0.5293451911829953
+          - -0.07826986908912659
+          - 0.0036422312259674072
+          - 0.09780169965922836
+          - 0.6070417314767838
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_pass_wpa
+        description: >-
+          Cumulative total passing WPA for the home team in the game so far.
+        type: number
+        range: [-0.9229517303459903, 0.759228239388448]
+        examples:
+          - -0.6413936160118878
+          - -0.16028168525189157
+          - 0.007629945874214172
+          - 0.14029408696293832
+          - 0.5273918256816268
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_pass_wpa
+        description: >-
+          Cumulative total passing WPA for the away team in the game so far.
+        type: number
+        range: [-0.759228239388448, 0.9229517303459903]
+        examples:
+          - -0.5157263216640056
+          - -0.19440382719039917
+          - -0.004854177131056847
+          - 0.11669911272466194
+          - 0.5963507149713362
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: air_wpa
+        description: >-
+          WPA through the air (same logic as air_epa).
+        type: number
+        range: [-0.2826540768146515, 0.905457626581192]
+        examples:
+          - -0.06203991174697876
+          - -0.014669224619865417
+          - 0.0022859573364257813
+          - 0.028184831142425537
+          - 0.16142883896827698
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: yac_wpa
+        description: >-
+          WPA from yards after the catch (same logic as yac_epa).
+        type: number
+        range: [-1, 0.45472782644382215]
+        examples:
+          - -0.21473509073257446
+          - -0.026223599910736084
+          - 0.002599954605102539
+          - 0.016350865364074707
+          - 0.17709964513778687
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: comp_air_wpa
+        description: >-
+          The air_wpa for completions only.
+        type: number
+        range: [-0.27158790826797485, 0.6801190674304962]
+        examples:
+          - -0.06203991174697876
+          - -0.017414987087249756
+          - 0.0012734420597553253
+          - 0.01574927568435669
+          - 0.3920229163523018
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: comp_yac_wpa
+        description: >-
+          The yac_wpa for completions only.
+        type: number
+        range: [-0.36967507004737854, 0.45472782644382215]
+        examples:
+          - -0.019529402256011963
+          - 0.006302565336227417
+          - 0.023085445165634155
+          - 0.040520742535591125
+          - 0.24214571714401245
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: total_home_comp_air_wpa
+        description: >-
+          Cumulative total completions air WPA for the home team in the game so
+          far.
+        type: number
+        range: [-1.1637726780346036, 0.895405124632252]
+        examples:
+          - -0.5179612559080123
+          - -0.06900246441364288
+          - 0.036146074533462524
+          - 0.117423415184021
+          - 0.353287684610486
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_comp_air_wpa
+        description: >-
+          Cumulative total completions air WPA for the away team in the game so
+          far.
+        type: number
+        range: [-0.895405124632252, 1.1637726780346036]
+        examples:
+          - -0.5233482041429838
+          - -0.11259576678276062
+          - -0.0015717006164789327
+          - 0.05698779225349426
+          - 0.5139078572392464
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_comp_yac_wpa
+        description: >-
+          Cumulative total completions yac WPA for the home team in the game so
+          far.
+        type: number
+        range: [-0.8828156861254572, 0.6760274171829224]
+        examples:
+          - -0.5044456720352173
+          - -0.10030052065849304
+          - -0.016464173793792725
+          - 0.037153661251068115
+          - 0.6176135689020157
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_comp_yac_wpa
+        description: >-
+          Cumulative total completions yac WPA for the away team in the game so
+          far.
+        type: number
+        range: [-0.6760274171829224, 0.8828156861254572]
+        examples:
+          - -0.5316744652873278
+          - -0.08278514070808884
+          - 0.0005638003349304199
+          - 0.07286459081888197
+          - 0.6829432734227067
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_raw_air_wpa
+        description: >-
+          Cumulative total raw air WPA for the home team in the game so far.
+        type: number
+        range: [-1.5555539900064468, 1.8719055741995572]
+        examples:
+          - -0.974081461800337
+          - -0.09399244575977317
+          - 0.02142905438482756
+          - 0.1560116766411066
+          - 0.7639020979723333
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_raw_air_wpa
+        description: >-
+          Cumulative total raw air WPA for the away team in the game so far.
+        type: number
+        range: [-1.8719055741995572, 1.5555539900064468]
+        examples:
+          - -0.7040694829690457
+          - -0.15103727537661782
+          - 0.034645475149154614
+          - 0.14700482785701752
+          - 0.8037928726780416
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_home_raw_yac_wpa
+        description: >-
+          Cumulative total raw yac WPA for the home team in the game so far.
+        type: number
+        range: [-2.820736547576189, 1.7390961449050903]
+        examples:
+          - -1.982876816855669
+          - -0.16030874848365784
+          - -0.018188615057068036
+          - 0.16150836669683466
+          - 1.1240585482120515
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_away_raw_yac_wpa
+        description: >-
+          Cumulative total raw yac WPA for the away team in the game so far.
+        type: number
+        range: [-1.7390961449050903, 2.820736547576189]
+        examples:
+          - -0.9715403916498672
+          - -0.16111470653385385
+          - 0.041703486144542556
+          - 0.2341301226615906
+          - 1.1988951507282257
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: punt_blocked
+        description: >-
+          Binary indicator for if the punt was blocked.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: first_down_rush
+        description: >-
+          Binary indicator for if a running play converted the first down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: first_down_pass
+        description: >-
+          Binary indicator for if a passing play converted the first down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: first_down_penalty
+        description: >-
+          Binary indicator for if a penalty converted the first down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: third_down_converted
+        description: >-
+          Binary indicator for if the first down was converted on third down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: third_down_failed
+        description: >-
+          Binary indicator for if the posteam failed to convert first down on
+          third down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fourth_down_converted
+        description: >-
+          Binary indicator for if the first down was converted on fourth down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fourth_down_failed
+        description: >-
+          Binary indicator for if the posteam failed to convert first down on
+          fourth down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: incomplete_pass
+        description: >-
+          Binary indicator for if the pass was incomplete.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: touchback
+        description: >-
+          Binary indicator for if a touchback occurred on the play.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: interception
+        description: >-
+          Binary indicator for if the pass was intercepted.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: punt_inside_twenty
+        description: >-
+          Binary indicator for if the punt ended inside the twenty yard line.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: punt_in_endzone
+        description: >-
+          Binary indicator for if the punt was in the endzone.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: punt_out_of_bounds
+        description: >-
+          Binary indicator for if the punt went out of bounds.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: punt_downed
+        description: >-
+          Binary indicator for if the punt was downed.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: punt_fair_catch
+        description: >-
+          Binary indicator for if the punt was caught with a fair catch.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: kickoff_inside_twenty
+        description: >-
+          Binary indicator for if the kickoff ended inside the twenty yard
+          line.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: kickoff_in_endzone
+        description: >-
+          Binary indicator for if the kickoff was in the endzone.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: kickoff_out_of_bounds
+        description: >-
+          Binary indicator for if the kickoff went out of bounds.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: kickoff_downed
+        description: >-
+          Binary indicator for if the kickoff was downed.
+        type: number
+        range: [0, 0]
+        examples: [0]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: kickoff_fair_catch
+        description: >-
+          Binary indicator for if the kickoff was caught with a fair catch.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble_forced
+        description: >-
+          Binary indicator for if the fumble was forced.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble_not_forced
+        description: >-
+          Binary indicator for if the fumble was not forced.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble_out_of_bounds
+        description: >-
+          Binary indicator for if the fumble went out of bounds.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: solo_tackle
+        description: >-
+          Binary indicator if the play had a solo tackle (could be multiple due
+          to fumbles).
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: safety
+        description: >-
+          Binary indicator for whether or not a safety occurred.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: penalty
+        description: >-
+          Binary indicator for whether or not a penalty occurred.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: tackled_for_loss
+        description: >-
+          Binary indicator for whether or not a tackle for loss on a run play
+          occurred.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble_lost
+        description: >-
+          Binary indicator for if the fumble was lost.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: own_kickoff_recovery
+        description: >-
+          Binary indicator for if the kicking team recovered the kickoff.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: own_kickoff_recovery_td
+        description: >-
+          Binary indicator for if the kicking team recovered the kickoff and
+          scored a TD.
+        type: number
+        range: [0, 0]
+        examples: [0]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: qb_hit
+        description: >-
+          Binary indicator if the QB was hit on the play.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: rush_attempt
+        description: >-
+          Binary indicator for if the play was a run.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: pass_attempt
+        description: >-
+          Binary indicator for if the play was a pass attempt (includes sacks).
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: sack
+        description: >-
+          Binary indicator for if the play ended in a sack.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: touchdown
+        description: >-
+          Binary indicator for if the play resulted in a TD.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: pass_touchdown
+        description: >-
+          Binary indicator for if the play resulted in a passing TD.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: rush_touchdown
+        description: >-
+          Binary indicator for if the play resulted in a rushing TD.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: return_touchdown
+        description: >-
+          Binary indicator for if the play resulted in a return TD. Returns may
+          occur on any of: interception, fumble, kickoff, punt, or blocked
+          kicks.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: extra_point_attempt
+        description: >-
+          Binary indicator for extra point attempt.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: two_point_attempt
+        description: >-
+          Binary indicator for two point conversion attempt.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: field_goal_attempt
+        description: >-
+          Binary indicator for field goal attempt.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: kickoff_attempt
+        description: >-
+          Binary indicator for kickoff.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: punt_attempt
+        description: >-
+          Binary indicator for punts.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble
+        description: >-
+          Binary indicator for if a fumble occurred.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: complete_pass
+        description: >-
+          Binary indicator for if the pass was completed.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: assist_tackle
+        description: >-
+          Binary indicator for if an assist tackle occurred.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_reception
+        description: >-
+          Binary indicator for if a lateral occurred on the reception.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_rush
+        description: >-
+          Binary indicator for if a lateral occurred on a run.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_return
+        description: >-
+          Binary indicator for if a lateral occurred on a return. Returns may
+          occur on any of: interception, fumble, kickoff, punt, or blocked
+          kicks.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_recovery
+        description: >-
+          Binary indicator for if a lateral occurred on a fumble recovery.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: passer_player_id
+        description: >-
+          Unique identifier for the player that attempted the pass.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0034857, 00-0038416, 00-0040014, 00-0041562]
+      - name: passer_player_name
+        description: >-
+          String name for the player that attempted the pass.
+        type: string
+        examples: [A.Cole, D.Jones, J.Herbert, M.Jones, Z.Flowers]
+      - name: passing_yards
+        description: >-
+          Numeric yards by the passer_player_name, including yards gained in
+          pass plays with laterals. This should equal official passing
+          statistics.
+        type: number
+        range: [-10, 91]
+        examples: [-10, 15, 38, 57, 91]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: receiver_player_id
+        description: >-
+          Unique identifier for the receiver that was targeted on the pass.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0031381, 00-0036905, 00-0039041, 00-0040126, 00-0041489]
+      - name: receiver_player_name
+        description: >-
+          String name for the targeted receiver.
+        type: string
+        examples:
+          - A.Abdullah
+          - D.London
+          - J.Palmer
+          - N.Westbrook-Ikhine
+          - X.Legette
+      - name: receiving_yards
+        description: >-
+          Numeric yards by the receiver_player_name, excluding yards gained in
+          pass plays with laterals. This should equal official receiving
+          statistics but could miss yards gained in pass plays with laterals.
+          Please see the description of `lateral_receiver_player_name` for
+          further information.
+        type: number
+        range: [-10, 91]
+        examples: [-10, 15, 38, 57, 91]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: rusher_player_id
+        description: >-
+          Unique identifier for the player that attempted the run.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0036389, 00-0038794, 00-0040014, 00-0041562]
+      - name: rusher_player_name
+        description: >-
+          String name for the player that attempted the run.
+        type: string
+        examples: [A.Abdullah, D.Swift, K.Allen, Q.Judkins, Z.Jones]
+      - name: rushing_yards
+        description: >-
+          Numeric yards by the rusher_player_name, excluding yards gained in
+          rush plays with laterals. This should equal official rushing
+          statistics but could miss yards gained in rush plays with laterals.
+          Please see the description of `lateral_rusher_player_name` for
+          further information.
+        type: number
+        range: [-20, 76]
+        examples: [-20, 6, 27, 47, 76]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_receiver_player_id
+        description: >-
+          Unique identifier for the player that received the last(!) lateral on
+          a pass play.
+        type: string
+        constraints: [foreign_key]
+        examples:
+          - 00-0035685
+          - 00-0035719
+          - 00-0036875
+          - 00-0037157
+          - 00-0037261
+          - 00-0038542
+          - 00-0038731
+          - 00-0039021
+          - 00-0039139
+          - 00-0039491
+          - 00-0039811
+          - 00-0040734
+        todo: |
+          - Only 12 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: lateral_receiver_player_name
+        description: >-
+          String name for the player that received the last(!) lateral on a
+          pass play. If there were multiple laterals in the same play, this
+          will only be the last player who received a lateral. Please see
+          <https://github.com/mrcaseb/nfl-data/tree/master/data/lateral_yards>
+          for a list of plays where multiple players recorded lateral receiving
+          yards.
+        type: string
+        examples:
+          - Bi.Robinson
+          - D.Montgomery
+          - D.Samuel
+          - J.Coker
+          - J.Gibbs
+          - K.Shakir
+          - M.Lloyd
+          - R.Johnson
+          - R.Stevenson
+          - T.Bass
+          - T.Henderson
+          - Z.Knight
+        todo: |
+          - Only 12 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: lateral_receiving_yards
+        description: >-
+          Numeric yards by the `lateral_receiver_player_name` in pass plays
+          with laterals. Please see the description of
+          `lateral_receiver_player_name` for further information.
+        type: number
+        range: [1, 80]
+        examples: [1, 6, 10, 14, 80]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_rusher_player_id
+        description: >-
+          Unique identifier for the player that received the last(!) lateral on
+          a run play.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0039851]
+        todo: |
+          - Only 1 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: lateral_rusher_player_name
+        description: >-
+          String name for the player that received the last(!) lateral on a run
+          play. If there were multiple laterals in the same play, this will
+          only be the last player who received a lateral. Please see
+          <https://github.com/mrcaseb/nfl-data/tree/master/data/lateral_yards>
+          for a list of plays where multiple players recorded lateral rushing
+          yards.
+        type: string
+        examples: [D.Maye]
+        todo: |
+          - Only 1 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: lateral_rushing_yards
+        description: >-
+          Numeric yards by the `lateral_rusher_player_name` in run plays with
+          laterals. Please see the description of `lateral_rusher_player_name`
+          for further information.
+        type: number
+        range: [1, 1]
+        examples: [1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: lateral_sack_player_id
+        description: >-
+          Unique identifier for the player that received the lateral on a sack.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: lateral_sack_player_name
+        description: >-
+          String name for the player that received the lateral on a sack.
+        type: string
+        examples: []
+      - name: interception_player_id
+        description: >-
+          Unique identifier for the player that intercepted the pass.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0036337, 00-0038552, 00-0040143, 00-0041563]
+      - name: interception_player_name
+        description: >-
+          String name for the player that intercepted the pass.
+        type: string
+        examples: [A.Anzalone, D.Burke, J.Holland, M.Harris, Z.Wheatley]
+      - name: lateral_interception_player_id
+        description: >-
+          Unique indentifier for the player that received the lateral on an
+          interception.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: lateral_interception_player_name
+        description: >-
+          String name for the player that received the lateral on an
+          interception.
+        type: string
+        examples: []
+      - name: punt_returner_player_id
+        description: >-
+          Unique identifier for the punt returner.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0031763, 00-0037801, 00-0039816, 00-0040534, 00-0041547]
+      - name: punt_returner_player_name
+        description: >-
+          String name for the punt returner.
+        type: string
+        examples: [A.Abdullah, D.Moore, K.Katsis, N.DeGennaro, Z.Thomas]
+      - name: lateral_punt_returner_player_id
+        description: >-
+          Unique identifier for the player that received the lateral on a punt
+          return.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: lateral_punt_returner_player_name
+        description: >-
+          String name for the player that received the lateral on a punt
+          return.
+        type: string
+        examples: []
+      - name: kickoff_returner_player_name
+        description: >-
+          String name for the kickoff returner.
+        type: string
+        examples: [A.Abdullah, D.Sampson, J.Saylors, M.Washington, Z.White]
+      - name: kickoff_returner_player_id
+        description: >-
+          Unique identifier for the kickoff returner.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0032104, 00-0037545, 00-0039703, 00-0040429, 00-0041529]
+      - name: lateral_kickoff_returner_player_id
+        description: >-
+          Unique identifier for the player that received the lateral on a
+          kickoff return.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0034843, 00-0037093]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: lateral_kickoff_returner_player_name
+        description: >-
+          String name for the player that received the lateral on a kickoff
+          return.
+        type: string
+        examples: [D.Young, M.Hughes]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: punter_player_id
+        description: >-
+          Unique identifier for the punter.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027114, 00-0034160, 00-0035859, 00-0039059, 00-0041581]
+      - name: punter_player_name
+        description: >-
+          String name for the punter.
+        type: string
+        examples: [A.Cole, C.Johnston, J.Slye, R.Eckley, T.Way]
+      - name: kicker_player_name
+        description: >-
+          String name for the kicker on FG or kickoff.
+        type: string
+        examples: [A.Beck, C.Santos, J.Karty, N.Folk, Z.Gonzalez]
+      - name: kicker_player_id
+        description: >-
+          Unique identifier for the kicker on FG or kickoff.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0025565, 00-0033862, 00-0036816, 00-0039374, 00-0041182]
+      - name: own_kickoff_recovery_player_id
+        description: >-
+          Unique identifier for the player that recovered their own kickoff.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0036463, 00-0039864, 00-0041112]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: own_kickoff_recovery_player_name
+        description: >-
+          String name for the player that recovered their own kickoff.
+        type: string
+        examples: [C.Blair, D.Taylor-Demerson, H.Perkins]
+        todo: |
+          - Only 3 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: blocked_player_id
+        description: >-
+          Unique identifier for the player that blocked the punt or FG.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0033952, 00-0036646, 00-0037594, 00-0038980, 00-0040978]
+      - name: blocked_player_name
+        description: >-
+          String name for the player that blocked the punt or FG.
+        type: string
+        examples: [A.Booker, E.Burke, J.Chestnut, S.Kamara, Z.Harrison]
+      - name: tackle_for_loss_1_player_id
+        description: >-
+          Unique identifier for one of the potential players with the tackle
+          for loss.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0035678, 00-0037841, 00-0039895, 00-0041557]
+      - name: tackle_for_loss_1_player_name
+        description: >-
+          String name for one of the potential players with the tackle for
+          loss.
+        type: string
+        examples: [A.Booker, E.McNeil-Warren, K.Enagbare, P.Ford, Z.Vaughn]
+      - name: tackle_for_loss_2_player_id
+        description: >-
+          Unique identifier for one of the potential players with the tackle
+          for loss.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: tackle_for_loss_2_player_name
+        description: >-
+          String name for one of the potential players with the tackle for
+          loss.
+        type: string
+        examples: []
+      - name: qb_hit_1_player_id
+        description: >-
+          Unique identifier for one of the potential players that hit the QB.
+          No sack as the QB was not the ball carrier. For sacks please see
+          `sack_player` or `half_sack_*_player`.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0035409, 00-0038116, 00-0039938, 00-0041557]
+      - name: qb_hit_1_player_name
+        description: >-
+          String name for one of the potential players that hit the QB. No sack
+          as the QB was not the ball carrier. For sacks please see
+          `sack_player` or `half_sack_*_player`.
+        type: string
+        examples: [A.Booker, F.Oluokun, K.Cooper, P.Werner, Z.Sieler]
+      - name: qb_hit_2_player_id
+        description: >-
+          Unique identifier for one of the potential players that hit the QB.
+          No sack as the QB was not the ball carrier. For sacks please see
+          `sack_player` or `half_sack_*_player`.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027940, 00-0035763, 00-0037843, 00-0039859, 00-0041569]
+      - name: qb_hit_2_player_name
+        description: >-
+          String name for one of the potential players that hit the QB. No sack
+          as the QB was not the ball carrier. For sacks please see
+          `sack_player` or `half_sack_*_player`.
+        type: string
+        examples: [A.Adebawore, D.Lloyd, J.Redmond, M.Williams, Z.Harrison]
+      - name: forced_fumble_player_1_team
+        description: >-
+          Team of one of the players with a forced fumble.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: forced_fumble_player_1_player_id
+        description: >-
+          Unique identifier of one of the players with a forced fumble.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0036281, 00-0038387, 00-0039924, 00-0041557]
+      - name: forced_fumble_player_1_player_name
+        description: >-
+          String name of one of the players with a forced fumble.
+        type: string
+        examples: [A.Ajiake, D.Lenoir, J.Redmond, N.Bonitto, Z.Wheatley]
+      - name: forced_fumble_player_2_team
+        description: >-
+          Team of one of the players with a forced fumble.
+        type: string
+        examples: [ARI, CIN, IND, LA, SF]
+        todo: |
+          - Only 5 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: forced_fumble_player_2_player_id
+        description: >-
+          Unique identifier of one of the players with a forced fumble.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0033217, 00-0036646, 00-0036900, 00-0037841, 00-0041068]
+        todo: |
+          - Only 5 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: forced_fumble_player_2_player_name
+        description: >-
+          String name of one of the players with a forced fumble.
+        type: string
+        examples: [E.Prysock, J.Chase, M.Alie-Cox, Q.Lake, S.Fehoko]
+        todo: |
+          - Only 5 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: solo_tackle_1_team
+        description: >-
+          Team of one of the players with a solo tackle.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: solo_tackle_2_team
+        description: >-
+          Team of one of the players with a solo tackle.
+        type: string
+        examples: [ATL, DAL, LA, NYJ, WAS]
+      - name: solo_tackle_1_player_id
+        description: >-
+          Unique identifier of one of the players with a solo tackle.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0029607, 00-0035409, 00-0037527, 00-0039776, 00-0041563]
+      - name: solo_tackle_2_player_id
+        description: >-
+          Unique identifier of one of the players with a solo tackle.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0030565, 00-0036407, 00-0038586, 00-0039741, 00-0041438]
+      - name: solo_tackle_1_player_name
+        description: >-
+          String name of one of the players with a solo tackle.
+        type: string
+        examples: [A.Davis, E.Davison, J.Ruckert, M.Robinson, Z.Wood]
+      - name: solo_tackle_2_player_name
+        description: >-
+          String name of one of the players with a solo tackle.
+        type: string
+        examples:
+          - A.Gillotte
+          - D.Ezeiruaku
+          - I.Melifonwu
+          - M.Bergeron
+          - W.McClendon
+      - name: assist_tackle_1_player_id
+        description: >-
+          Unique identifier of one of the players with a tackle assist.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0029607, 00-0035683, 00-0037663, 00-0039920, 00-0041564]
+      - name: assist_tackle_1_player_name
+        description: >-
+          String name of one of the players with a tackle assist.
+        type: string
+        examples: [A.Brinkman, D.Tomlinson, J.Riley, M.Lawrence, Z.Wheatley]
+      - name: assist_tackle_1_team
+        description: >-
+          Team of one of the players with a tackle assist.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: assist_tackle_2_player_id
+        description: >-
+          Unique identifier of one of the players with a tackle assist.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0035705, 00-0038412, 00-0040141, 00-0041563]
+      - name: assist_tackle_2_player_name
+        description: >-
+          String name of one of the players with a tackle assist.
+        type: string
+        examples: [A.Davis, E.McNeil-Warren, J.Simmons, N.Shepherd, Z.Wheatley]
+      - name: assist_tackle_2_team
+        description: >-
+          Team of one of the players with a tackle assist.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: assist_tackle_3_player_id
+        description: >-
+          Unique identifier of one of the players with a tackle assist.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: assist_tackle_3_player_name
+        description: >-
+          String name of one of the players with a tackle assist.
+        type: string
+        examples: []
+      - name: assist_tackle_3_team
+        description: >-
+          Team of one of the players with a tackle assist.
+        type: string
+        examples: []
+      - name: assist_tackle_4_player_id
+        description: >-
+          Unique identifier of one of the players with a tackle assist.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: assist_tackle_4_player_name
+        description: >-
+          String name of one of the players with a tackle assist.
+        type: string
+        examples: []
+      - name: assist_tackle_4_team
+        description: >-
+          Team of one of the players with a tackle assist.
+        type: string
+        examples: []
+      - name: tackle_with_assist
+        description: >-
+          Binary indicator for if there has been a tackle with assist.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: tackle_with_assist_1_player_id
+        description: >-
+          Unique identifier of one of the players with a tackle with assist.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0029607, 00-0036349, 00-0038599, 00-0039879, 00-0041544]
+      - name: tackle_with_assist_1_player_name
+        description: >-
+          String name of one of the players with a tackle with assist.
+        type: string
+        examples: [A.Carter, D.Gardeck, J.Thompson, Ma.Wilson, Z.Smith]
+      - name: tackle_with_assist_1_team
+        description: >-
+          Team of one of the players with a tackle with assist.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: tackle_with_assist_2_player_id
+        description: >-
+          Unique identifier of one of the players with a tackle with assist.
+        type: string
+        constraints: [foreign_key]
+        examples: []
+      - name: tackle_with_assist_2_player_name
+        description: >-
+          String name of one of the players with a tackle with assist.
+        type: string
+        examples: []
+      - name: tackle_with_assist_2_team
+        description: >-
+          Team of one of the players with a tackle with assist.
+        type: string
+        examples: []
+      - name: pass_defense_1_player_id
+        description: >-
+          Unique identifier of one of the players with a pass defense.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0035637, 00-0037561, 00-0039846, 00-0041563]
+      - name: pass_defense_1_player_name
+        description: >-
+          String name of one of the players with a pass defense.
+        type: string
+        examples: [A.Booker, D.Lenoir, J.Simmons, N.Smith, Z.Wheatley]
+      - name: pass_defense_2_player_id
+        description: >-
+          Unique identifier of one of the players with a pass defense.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0032762, 00-0036348, 00-0038568, 00-0040716, 00-0041569]
+      - name: pass_defense_2_player_name
+        description: >-
+          String name of one of the players with a pass defense.
+        type: string
+        examples: [A.Anzalone, D.Igbinosun, J.Battle, Jac.Thomas, Z.Wheatley]
+      - name: fumbled_1_team
+        description: >-
+          Team of one of the first player with a fumble.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: fumbled_1_player_id
+        description: >-
+          Unique identifier of the first player who fumbled on the play.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0036275, 00-0038731, 00-0040023, 00-0041562]
+      - name: fumbled_1_player_name
+        description: >-
+          String name of one of the first player who fumbled on the play.
+        type: string
+        examples: [A.Brown, D.Laube, J.Milton, M.Willis, Z.Frazier]
+      - name: fumbled_2_player_id
+        description: >-
+          Unique identifier of the second player who fumbled on the play.
+        type: string
+        constraints: [foreign_key]
+        examples:
+          - 00-0037256
+          - 00-0039108
+          - 00-0039361
+          - 00-0039911
+          - 00-0040013
+          - 00-0040930
+        todo: |
+          - Only 6 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: fumbled_2_player_name
+        description: >-
+          String name of one of the second player who fumbled on the play.
+        type: string
+        examples: [B.Irving, C.Brown, C.Robinson, R.White, S.Mondon, W.Anderson]
+        todo: |
+          - Only 6 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: fumbled_2_team
+        description: >-
+          Team of one of the second player with a fumble.
+        type: string
+        examples: [DAL, HOU, MIA, PHI, TB, WAS]
+        todo: |
+          - Only 6 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: fumble_recovery_1_team
+        description: >-
+          Team of one of the players with a fumble recovery.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: fumble_recovery_1_yards
+        description: >-
+          Yards gained by one of the players with a fumble recovery.
+        type: number
+        range: [-6, 87]
+        examples: [-6, 3, 15, 27, 87]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble_recovery_1_player_id
+        description: >-
+          Unique identifier of one of the players with a fumble recovery.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0036281, 00-0037380, 00-0039309, 00-0041562]
+      - name: fumble_recovery_1_player_name
+        description: >-
+          String name of one of the players with a fumble recovery.
+        type: string
+        examples: [A.Booker, D.Lenoir, J.Runyan, N.Smith, Z.Frazier]
+      - name: fumble_recovery_2_team
+        description: >-
+          Team of one of the players with a fumble recovery.
+        type: string
+        examples: [ARI, DAL, HOU, LA, MIA]
+        todo: |
+          - Only 5 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: fumble_recovery_2_yards
+        description: >-
+          Yards gained by one of the players with a fumble recovery.
+        type: number
+        range: [-1, 0]
+        examples: [-1, 0]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: fumble_recovery_2_player_id
+        description: >-
+          Unique identifier of one of the players with a fumble recovery.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0036159, 00-0039137, 00-0039343, 00-0039410, 00-0039577]
+        todo: |
+          - Only 5 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: fumble_recovery_2_player_name
+        description: >-
+          String name of one of the players with a fumble recovery.
+        type: string
+        examples: [B.Young, J.Uche, K.Lassiter, K.Slovis, R.Flournoy]
+        todo: |
+          - Only 5 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: sack_player_id
+        description: >-
+          Unique identifier of the player who recorded a solo sack.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027969, 00-0035683, 00-0038591, 00-0039872, 00-0041557]
+      - name: sack_player_name
+        description: >-
+          String name of the player who recorded a solo sack.
+        type: string
+        examples: [A.Booker, E.Ponder, K.Boyd, O.Oladejo, Z.Sieler]
+      - name: half_sack_1_player_id
+        description: >-
+          Unique identifier of the first player who recorded half a sack.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0030294, 00-0035272, 00-0037310, 00-0039852, 00-0041545]
+      - name: half_sack_1_player_name
+        description: >-
+          String name of the first player who recorded half a sack.
+        type: string
+        examples: [A.Adebawore, D.Bailey, J.Davis, M.Hoecht, Z.Young]
+      - name: half_sack_2_player_id
+        description: >-
+          Unique identifier of the second player who recorded half a sack.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027940, 00-0035402, 00-0037843, 00-0039889, 00-0041569]
+      - name: half_sack_2_player_name
+        description: >-
+          String name of the second player who recorded half a sack.
+        type: string
+        examples: [A.Adebawore, D.Henley, J.Metellus, M.Smith, Z.Harrison]
+      - name: return_team
+        description: >-
+          String abbreviation of the return team. Returns may occur on any of:
+          interception, fumble, kickoff, punt, or blocked kicks.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: return_yards
+        description: >-
+          Yards gained by the return team. Returns may occur on any of:
+          interception, fumble, kickoff, punt, or blocked kicks.
+        type: number
+        range: [-5, 99]
+        examples: [-5, 15, 35, 53, 99]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: penalty_team
+        description: >-
+          String abbreviation of the team with the penalty.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: penalty_player_id
+        description: >-
+          Unique identifier for the player with the penalty.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0029604, 00-0035636, 00-0037311, 00-0039794, 00-0041563]
+      - name: penalty_player_name
+        description: >-
+          String name for the player with the penalty.
+        type: string
+        examples: [A.Brown, F.Anudike-Uzomah, K.Henry, O.Ioane, Z.Sieler]
+      - name: penalty_yards
+        description: >-
+          Yards gained (or lost) by the posteam from the penalty.
+        type: number
+        range: [0, 49]
+        examples: [0, 11, 22, 32, 49]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: replay_or_challenge
+        description: >-
+          Binary indicator for whether or not a replay or challenge.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: replay_or_challenge_result
+        description: >-
+          String indicating the result of the replay or challenge.
+        type: string
+        examples: [reversed, upheld]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: penalty_type
+        description: >-
+          String indicating the penalty type of the first penalty in the given
+          play. Will be `NA` if `desc` is missing the type.
+        type: string
+        examples:
+          - Chop Block
+          - Illegal Bat
+          - Illegal Touch Pass
+          - Lowering the Head to Make Forcible Contact
+          - Unsportsmanlike Conduct
+      - name: defensive_two_point_attempt
+        description: >-
+          Binary indicator whether or not the defense was able to have an
+          attempt on a two point conversion, this results following a turnover.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: defensive_two_point_conv
+        description: >-
+          Binary indicator whether or not the defense successfully scored on
+          the two point conversion.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: defensive_extra_point_attempt
+        description: >-
+          Binary indicator whether or not the defense was able to have an
+          attempt on an extra point attempt, this results following a blocked
+          attempt that the defense recovers the ball.
+        type: number
+        range: [0, 0]
+        examples: [0]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: defensive_extra_point_conv
+        description: >-
+          Binary indicator whether or not the defense successfully scored on an
+          extra point attempt.
+        type: number
+        range: [0, 0]
+        examples: [0]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: safety_player_name
+        description: >-
+          String name for the player who scored a safety.
+        type: string
+        examples: [A.Singleton, D.Knight, M.Green, M.Sweat, W.Anderson, Z.Smith]
+        todo: |
+          - Only 6 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: safety_player_id
+        description: >-
+          Unique identifier for the player who scored a safety.
+        type: string
+        constraints: [foreign_key]
+        examples:
+          - 00-0031576
+          - 00-0031898
+          - 00-0035647
+          - 00-0039108
+          - 00-0040722
+          - 00-0040738
+        todo: |
+          - Only 6 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: season
+        description: >-
+          4 digit number indicating to which season the game belongs to.
+        type: number
+        range: [2026, 2026]
+        examples: [2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: cp
+        description: >-
+          Numeric value indicating the probability for a complete pass based on
+          comparable game situations.
+        type: number
+        range: [0.16030071675777435, 0.9220967292785645]
+        examples:
+          - 0.19096918404102325
+          - 0.5489753484725952
+          - 0.7166739702224731
+          - 0.7927631139755249
+          - 0.9070161581039429
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: cpoe
+        description: >-
+          For a single pass play this is 1 - cp when the pass was completed or
+          0 - cp when the pass was incomplete. Analyzed for a whole game or
+          season an indicator for the passer how much over or under expectation
+          his completion percentage was.
+        type: number
+        range: [-91.280198097229, 78.37109565734863]
+        examples:
+          - -87.45034337043762
+          - -42.09551811218262
+          - 17.583471536636353
+          - 29.65489625930786
+          - 75.79565644264221
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: series
+        description: >-
+          Starts at 1, each new first down increments, numbers shared across
+          both teams NA: kickoffs, extra point/two point conversion attempts,
+          non-plays, no posteam
+        type: number
+        range: [1, 76]
+        examples: [1, 21, 40, 56, 76]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: series_success
+        description: >-
+          1: scored touchdown, gained enough yards for first down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: series_result
+        description: >-
+          Possible values: First down, Touchdown, Opp touchdown, Field goal,
+          Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB
+          kneel, End of half
+        type: string
+        examples:
+          - End of half
+          - Field goal
+          - First down
+          - Missed field goal
+          - Opp touchdown
+          - Punt
+          - QB kneel
+          - Safety
+          - Touchdown
+          - Turnover
+          - Turnover on downs
+        todo: |
+          - Only 11 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: order_sequence
+        description: >-
+          Column provided by NFL to fix out-of-order plays. Available 2011 and
+          beyond with source "nfl".
+        type: number
+        range: [1, 5491]
+        examples: [87, 1452, 2580, 3560, 5070]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: start_time
+        description: >-
+          Kickoff time in eastern time zone.
+        type: string
+        examples:
+          - "10/11/26, 13:02:30"
+          - "10/4/26, 13:02:34"
+          - "11/29/26, 13:03:55"
+          - "12/6/26, 16:05:34"
+          - "9/9/26, 20:23:21"
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: time_of_day
+        description: >-
+          Time of day of play in UTC "HH:MM:SS" format. Available 2011 and
+          beyond with source "nfl".
+        type: string
+        examples:
+          - "2026-09-13T17:12:57.980Z"
+          - "2026-10-04T19:33:33.227Z"
+          - "2026-10-25T21:24:42.703Z"
+          - "2026-11-27T00:30:34Z"
+          - "2026-12-14T01:51:11.057Z"
+      - name: stadium
+        description: >-
+          Game site name.
+        type: string
+        examples:
+          - "AT&T Stadium"
+          - FC Bayern Munich Stadium
+          - Lucas Oil Stadium
+          - Northwest Stadium
+          - Wembley Stadium
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: weather
+        description: >-
+          String describing the weather including temperature, humidity and
+          wind (direction and speed). Doesn't change during the game!
+        type: string
+        examples:
+          - "60s and Sunny Temp: 65° F, Humidity: 38%, Wind: W 2 mph"
+          - "Cloudy Temp: 77° F, Humidity: 60%, Wind: S 11 mph"
+          - "Rain Temp: 50° F, Humidity: 88%, Wind: SE 12 mph"
+          - "Sunny Temp: 72° F, Humidity: 59%, Wind: NW 3 mph"
+          - "Temp: 91° F, Humidity: 45%, Wind: S 13 mph"
+      - name: nfl_api_id
+        description: >-
+          UUID of the game in the new NFL API.
+        type: string
+        examples:
+          - a8fc08da-4feb-11f1-abca-2c54536568a9
+          - aa4b4811-4feb-11f1-abca-2c54536568a9
+          - aaf6fda2-4feb-11f1-abca-2c54536568a9
+          - ab998b7f-4feb-11f1-abca-2c54536568a9
+          - ac41381d-4feb-11f1-abca-2c54536568a9
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: play_clock
+        description: >-
+          Time on the playclock when the ball was snapped.
+        type: string
+        examples: ["0"]
+        todo: |
+          - Only 1 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: play_deleted
+        description: >-
+          Binary indicator for deleted plays.
+        type: number
+        range: [0, 0]
+        examples: [0]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: play_type_nfl
+        description: >-
+          Play type as listed in the NFL source. Slightly different to the
+          regular play_type variable.
+        type: string
+        examples: [COMMENT, FREE_KICK, PASS, RUSH, XP_KICK]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: special_teams_play
+        description: >-
+          Binary indicator for whether play is special teams play from NFL
+          source. Available 2011 and beyond with source "nfl".
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: st_play_type
+        description: >-
+          Type of special teams play from NFL source. Available 2011 and beyond
+          with source "nfl".
+        type: string
+        examples: []
+      - name: end_clock_time
+        description: >-
+          Game time at the end of a given play.
+        type: string
+        examples:
+          - "2026-09-10T00:35:55.283Z"
+          - "2026-10-04T17:18:03.133Z"
+          - "2026-10-25T23:10:21.643Z"
+          - "2026-11-13T01:59:24.813Z"
+          - "2026-12-15T03:37:38.510Z"
+      - name: end_yard_line
+        description: >-
+          String indicating the yardline at the end of the given play
+          consisting of team half and yard line number.
+        type: string
+        examples: []
+      - name: fixed_drive
+        description: >-
+          Manually created drive number in a game.
+        type: number
+        range: [1, 31]
+        examples: [1, 9, 17, 23, 31]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: fixed_drive_result
+        description: >-
+          Manually created drive result.
+        type: string
+        examples:
+          - End of half
+          - Field goal
+          - Missed field goal
+          - Opp touchdown
+          - Punt
+          - Safety
+          - Touchdown
+          - Turnover
+          - Turnover on downs
+        todo: |
+          - Only 9 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: drive_real_start_time
+        description: >-
+          Local day time when the drive started (currently not used by the NFL
+          and therefore mostly 'NA').
+        type: string
+        examples:
+          - "2026-09-11T02:47:36.923Z"
+          - "2026-10-11T21:43:38.443Z"
+          - "2026-11-08T20:37:38.927Z"
+          - "2026-11-27T01:13:18.383Z"
+          - "2026-12-15T03:08:06.140Z"
+      - name: drive_play_count
+        description: >-
+          Numeric value of how many regular plays happened in a given drive.
+        type: number
+        range: [0, 19]
+        examples: [0, 5, 10, 14, 19]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_time_of_possession
+        description: >-
+          Time of possession in a given drive.
+        type: string
+        examples: ["0:01", "2:03", "4:20", "5:55", "9:27"]
+      - name: drive_first_downs
+        description: >-
+          Number of first downs in a given drive.
+        type: number
+        range: [0, 8]
+        examples: [0, 2, 4, 6, 8]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_inside20
+        description: >-
+          Binary indicator if the offense was able to get inside the opponents
+          20 yard line.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_ended_with_score
+        description: >-
+          Binary indicator the drive ended with a score.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_quarter_start
+        description: >-
+          Numeric value indicating in which quarter the given drive has
+          started.
+        type: number
+        range: [1, 5]
+        examples: [1, 2, 3, 4, 5]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_quarter_end
+        description: >-
+          Numeric value indicating in which quarter the given drive has ended.
+        type: number
+        range: [1, 5]
+        examples: [1, 2, 3, 4, 5]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_yards_penalized
+        description: >-
+          Numeric value of how many yards the offense gained or lost through
+          penalties in the given drive.
+        type: number
+        range: [-38, 63]
+        examples: [-38, -8, 11, 27, 63]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_start_transition
+        description: >-
+          String indicating how the offense got the ball.
+        type: string
+        examples:
+          - BLOCKED_FG
+          - "BLOCKED_FG,_DOWNS"
+          - BLOCKED_PUNT
+          - "BLOCKED_PUNT,_DOWNS"
+          - DOWNS
+          - FUMBLE
+          - INTERCEPTION
+          - KICKOFF
+          - MISSED_FG
+          - MUFFED_PUNT
+          - ONSIDE_KICK
+          - PUNT
+        todo: |
+          - Only 12 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: drive_end_transition
+        description: >-
+          String indicating how the offense lost the ball.
+        type: string
+        examples: [BLOCKED_FG, DOWNS, FIELD_GOAL, MISSED_FG, TOUCHDOWN]
+      - name: drive_game_clock_start
+        description: >-
+          Game time at the beginning of a given drive.
+        type: string
+        examples: ["00:03", "03:20", "07:11", "10:28", "14:45"]
+      - name: drive_game_clock_end
+        description: >-
+          Game time at the end of a given drive.
+        type: string
+        examples: ["00:03", "03:20", "07:11", "10:28", "14:45"]
+      - name: drive_start_yard_line
+        description: >-
+          String indicating where a given drive started consisting of team half
+          and yard line number.
+        type: string
+        examples: [ARI 13, DAL 23, LA 27, NYJ 9, WAS 7]
+      - name: drive_end_yard_line
+        description: >-
+          String indicating where a given drive ended consisting of team half
+          and yard line number.
+        type: string
+        examples: [ARI 26, DAL 2, KC 29, NYG 7, WAS 7]
+      - name: drive_play_id_started
+        description: >-
+          Play_id of the first play in the given drive.
+        type: number
+        range: [39, 5141]
+        examples: [146, 1431, 2406, 3258, 4801]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: drive_play_id_ended
+        description: >-
+          Play_id of the last play in the given drive.
+        type: number
+        range: [40, 5468]
+        examples: [213, 1493, 2531, 3402, 4908]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: away_score
+        description: >-
+          Total points scored by the away team.
+        type: number
+        range: [0, 59]
+        examples: [0, 16, 27, 35, 59]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: home_score
+        description: >-
+          Total points scored by the home team.
+        type: number
+        range: [0, 52]
+        examples: [0, 16, 27, 35, 52]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: location
+        description: >-
+          Either 'Home' o 'Neutral' indicating if the home team played at home
+          or at a neutral site.
+        type: string
+        examples: [Home, Neutral]
+        todo: |
+          - Only 2 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: result
+        description: >-
+          Equals home_score - away_score and means the game outcome from the
+          perspective of the home team.
+        type: number
+        range: [-31, 35]
+        examples: [-31, -12, 3, 15, 35]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total
+        description: >-
+          Equals home_score + away_score and means the total points scored in
+          the given game.
+        type: number
+        range: [12, 96]
+        examples: [12, 35, 51, 63, 96]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: spread_line
+        description: >-
+          The closing spread line for the game. A positive number means the
+          home team was favored by that many points, a negative number means
+          the away team was favored by that many points. (Source:
+          Pro-Football-Reference)
+        type: number
+        range: [-16.5, 16.5]
+        examples: [-16.5, -4.5, 3.5, 7.5, 16.5]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: total_line
+        description: >-
+          The closing total line for the game. (Source: Pro-Football-Reference)
+        type: number
+        range: [36.5, 56.5]
+        examples: [36.5, 41.5, 47.5, 51.5, 56.5]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: div_game
+        description: >-
+          Binary indicator for if the given game was a division game.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: roof
+        description: >-
+          One of 'dome', 'outdoors', 'closed', 'open' indicating indicating the
+          roof status of the stadium the game was played in. (Source:
+          Pro-Football-Reference)
+        type: string
+        examples: [closed, dome, open, outdoors]
+        todo: |
+          - Only 4 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: surface
+        description: >-
+          What type of ground the game was played on. (Source:
+          Pro-Football-Reference)
+        type: string
+        examples: ["", astroturf, fieldturf, grass, matrixturf, sportturf]
+        todo: |
+          - Only 6 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: temp
+        description: >-
+          The temperature at the stadium only for 'roof' = 'outdoors' or
+          'open'.(Source: Pro-Football-Reference)
+        type: number
+        range: [57, 92]
+        examples: [57, 68, 77, 84, 92]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: wind
+        description: >-
+          The speed of the wind in miles/hour only for 'roof' = 'outdoors' or
+          'open'. (Source: Pro-Football-Reference)
+        type: number
+        range: [2, 13]
+        examples: [2, 5, 8, 10, 13]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: home_coach
+        description: >-
+          First and last name of the home team coach. (Source:
+          Pro-Football-Reference)
+        type: string
+        examples:
+          - Aaron Glenn
+          - Jeff Hafley
+          - Klint Kubiak
+          - Mike Vrabel
+          - Zac Taylor
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: away_coach
+        description: >-
+          First and last name of the away team coach. (Source:
+          Pro-Football-Reference)
+        type: string
+        examples:
+          - Aaron Glenn
+          - Jeff Hafley
+          - Klint Kubiak
+          - Mike Vrabel
+          - Zac Taylor
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: stadium_id
+        description: >-
+          ID of the stadium the game was played in. (Source:
+          Pro-Football-Reference)
+        type: string
+        examples: [ATL97, DET00, MAD01, NYC01, WAS00]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: game_stadium
+        description: >-
+          Name of the stadium the game was played in. (Source:
+          Pro-Football-Reference)
+        type: string
+        examples:
+          - "AT&T Stadium"
+          - Ford Field
+          - Lucas Oil Stadium
+          - Northwest Stadium
+          - Wembley Stadium
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: aborted_play
+        description: >-
+          Binary indicator if the play description indicates "Aborted".
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: success
+        description: >-
+          Binary indicator wheter epa > 0 in the given play.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: passer
+        description: >-
+          Name of the dropback player (scrambles included) including plays with
+          penalties.
+        type: string
+        examples: [A.Cole, D.Jones, J.Herbert, M.Jones, Z.Flowers]
+      - name: passer_jersey_number
+        description: >-
+          Jersey number of the passer.
+        type: number
+        range: [0, 86]
+        examples: [0, 7, 14, 19, 86]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: rusher
+        description: >-
+          Name of the rusher (no scrambles) including plays with penalties.
+        type: string
+        examples: [A.Abdullah, E.Demercado, K.Concepcion, Q.Judkins, Z.Branch]
+      - name: rusher_jersey_number
+        description: >-
+          Jersey number of the rusher.
+        type: number
+        range: [0, 92]
+        examples: [0, 18, 36, 60, 92]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: receiver
+        description: >-
+          Name of the receiver including plays with penalties.
+        type: string
+        examples:
+          - A.Abdullah
+          - D.London
+          - J.Palmer
+          - N.Westbrook-Ikhine
+          - X.Legette
+      - name: receiver_jersey_number
+        description: >-
+          Jersey number of the receiver.
+        type: number
+        range: [0, 89]
+        examples: [0, 17, 33, 47, 89]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: pass
+        description: >-
+          Binary indicator if the play was a pass play (sacks and scrambles
+          included).
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: rush
+        description: >-
+          Binary indicator if the play was a rushing play.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: first_down
+        description: >-
+          Binary indicator if the play ended in a first down.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: special
+        description: >-
+          Binary indicator if "play_type" is one of "extra_point",
+          "field_goal", "kickoff", or "punt".
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: play
+        description: >-
+          Binary indicator: 1 if the play was a 'normal' play (including
+          penalties), 0 otherwise.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: passer_id
+        description: >-
+          ID of the player in the 'passer' column.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0034857, 00-0038416, 00-0040014, 00-0041562]
+      - name: rusher_id
+        description: >-
+          ID of the player in the 'rusher' column.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0036322, 00-0038685, 00-0039923, 00-0041562]
+      - name: receiver_id
+        description: >-
+          ID of the player in the 'receiver' column.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0031381, 00-0036905, 00-0039041, 00-0040126, 00-0041489]
+      - name: name
+        description: >-
+          Name of the 'passer' if it is not 'NA', or name of the 'rusher'
+          otherwise.
+        type: string
+        examples: [A.Abdullah, E.Chism, K.Coleman, P.Ricard, Z.Branch]
+      - name: jersey_number
+        description: >-
+          Jersey number of the player listed in the 'name' column.
+        type: number
+        range: [0, 92]
+        examples: [0, 18, 36, 62, 92]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: id
+        description: >-
+          ID of the player in the 'name' column.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0023459, 00-0036309, 00-0038496, 00-0039875, 00-0041562]
+      - name: fantasy_player_name
+        description: >-
+          Name of the rusher on rush plays or receiver on pass plays (from
+          official stats).
+        type: string
+        examples: [A.Abdullah, D.Kincaid, J.Watson, P.Brown, X.Legette]
+      - name: fantasy_player_id
+        description: >-
+          ID of the rusher on rush plays or receiver on pass plays (from
+          official stats).
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027973, 00-0036322, 00-0038997, 00-0040122, 00-0041489]
+      - name: fantasy
+        description: >-
+          Name of the rusher on rush plays or receiver on pass plays.
+        type: string
+        examples: [A.Abdullah, D.Kincaid, J.Watson, P.Brown, X.Legette]
+      - name: fantasy_id
+        description: >-
+          ID of the rusher on rush plays or receiver on pass plays.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027973, 00-0036309, 00-0038728, 00-0040122, 00-0041489]
+      - name: out_of_bounds
+        description: >-
+          1 if play description contains ran ob, pushed ob, or sacked ob; 0
+          otherwise.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: home_opening_kickoff
+        description: >-
+          1 if the home team received the opening kickoff, 0 otherwise.
+        type: number
+        range: [0, 1]
+        examples: [0, 1]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: qb_epa
+        description: >-
+          Gives QB credit for EPA for up to the point where a receiver lost a
+          fumble after a completed catch and makes EPA work more like passing
+          yards on plays with fumbles.
+        type: number
+        range: [-9.693531969295092, 6.153286616782372]
+        examples:
+          - -5.246338721525503
+          - -0.4738699685274655
+          - -0.1524000173765444
+          - 0.26064763278655256
+          - 2.805040727861848
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: xyac_epa
+        description: >-
+          Expected value of EPA gained after the catch, starting from where the
+          catch was made. Zero yards after the catch would be listed as zero
+          EPA.
+        type: number
+        range: [-1.7651828357709252, 5.225156044166828]
+        examples:
+          - 0.13267242635382748
+          - 0.2677744626684231
+          - 0.5225236055972384
+          - 0.7361274419201498
+          - 2.9956501426765976
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: xyac_mean_yardage
+        description: >-
+          Average expected yards after the catch based on where the ball was
+          caught.
+        type: number
+        range: [0.4095300340850372, 20.064940729673253]
+        examples:
+          - 0.8480349701130763
+          - 3.800717130805424
+          - 4.809891380631598
+          - 6.840029114042409
+          - 11.677531043802446
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: xyac_median_yardage
+        description: >-
+          Median expected yards after the catch based on where the ball was
+          caught.
+        type: number
+        range: [0, 27]
+        examples: [0, 5, 10, 14, 27]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: xyac_success
+        description: >-
+          Probability play earns positive EPA (relative to where play started)
+          based on where ball was caught.
+        type: number
+        range: [0.04844545852392912, 1]
+        examples:
+          - 0.07506636739708483
+          - 0.5319934402941726
+          - 0.6431821080623195
+          - 0.9843814852065407
+          - 0.9994796548853628
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: xyac_fd
+        description: >-
+          Probability play earns a first down based on where the ball was
+          caught.
+        type: number
+        range: [0.00727958109928295, 1]
+        examples:
+          - 0.04152478903415613
+          - 0.22515431680949405
+          - 0.3197824969829526
+          - 0.6825930893537588
+          - 0.9995065708062612
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: xpass
+        description: >-
+          Probability of dropback scaled from 0 to 1.
+        type: number
+        range: [0.006875479593873024, 0.9985357522964478]
+        examples:
+          - 0.046890370547771454
+          - 0.49692249298095703
+          - 0.7138117551803589
+          - 0.8930235505104065
+          - 0.9851375818252563
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: pass_oe
+        description: >-
+          Dropback percent over expected on a given play scaled from 0 to 100.
+        type: number
+        range: [-98.66911172866821, 97.21432533115149]
+        examples:
+          - -93.41830611228943
+          - -24.144865572452545
+          - 12.381649017333984
+          - 33.446383476257324
+          - 79.86825704574585
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+
+  - name: players
+    source:
+      parquet: data/players.parquet
+    todo: |
+      - Write the table's `description`. What's the grain? What's the
+        population? How was the data collected?
+    columns:
+      - name: gsis_id
+        description: >-
+          GSIS ID for player. Primary key for all data.
+        type: string
+        constraints: [primary_key]
+        examples: [00-0000472, 00-0024622, 00-0034359, 00-0040535, THO418278]
+      - name: display_name
+        description: >-
+          Full name of player
+        type: string
+        examples:
+          - Akeem Judd
+          - Doyle Miller
+          - Kaden Prather
+          - Phalen Sanford
+          - Zach Sieler
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: common_first_name
+        description: >-
+          Common first name of player
+        type: string
+        examples: ["'Omar", Ezekiel, Keyonta, Romaro, Zebrie]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: first_name
+        description: >-
+          First name of player
+        type: string
+        examples: ["'Omar", Enrique, Keion, Quinterrius, Zebrie]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: last_name
+        description: >-
+          Last name of player
+        type: string
+        examples: [Alcorn, Dayne, Lalos, Renkart, Zgonina]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: short_name
+        description: >-
+          Player short name (i.e. F.Last)
+        type: string
+        examples: [A.Blades, E.Prysock, K.Thomas, R.Fitzgerald, Z.Sieler]
+      - name: football_name
+        description: >-
+          Common player name (i.e. in most cases common_first_name last_name)
+        type: string
+        examples: [Alameda, Donovan, Keion, Quinterrius, Zay]
+      - name: suffix
+        description: >-
+          Name suffix of player
+        type: string
+        examples: ["", II, III, IV, Jr, Jr., Sindre, Sr., Williams]
+        todo: |
+          - Only 9 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: esb_id
+        description: >-
+          ESB ID of player
+        type: string
+        examples: [ADA584320, FLU079102, KIN407727, PAT433735, YOU525506]
+      - name: nfl_id
+        description: >-
+          NFL ID of player (this is used in Big Data Bowl Data)
+        type: string
+        examples: ["22526", "35488", "45833", "55097", "63626"]
+      - name: pfr_id
+        description: >-
+          Pro-Football-Reference ID for player
+        type: string
+        examples: [AdamAn20, DuprMa01, JenkJe00, PortKe20, ZandMi20]
+      - name: pff_id
+        description: >-
+          PFF ID for player
+        type: string
+        examples: ["10096", "1500", "49154", "6722", "99748"]
+      - name: otc_id
+        description: >-
+          Over the Cap ID for player
+        type: string
+        examples: ["10058", "1612", "4571", "683", "9784"]
+      - name: espn_id
+        description: >-
+          ESPN ID for player
+        type: string
+        examples: ["103", "2577766", "4036547", "4612272", "9592"]
+      - name: smart_id
+        description: >-
+          SMART ID for player (that's in raw pbp. It includes a hashed ESB_ID)
+        type: string
+        examples:
+          - 32004144-4449-4264-a260-256c81ea051a
+          - 32004741-5555-3720-db41-b45cfb75b36c
+          - 32004b52-4117-6183-e80d-8677d4838104
+          - 32005052-4979-3301-85b3-759f2c02bedc
+          - 32005a4f-5220-7645-5106-a841ac73a2bd
+      - name: birth_date
+        description: >-
+          Player birth date (sourced from NFL. Other sources may differ)
+        type: string
+        examples: [1942-06-19, 1963-08-24, 1979-04-23, 1988-07-10, 2004-10-29]
+      - name: position_group
+        description: >-
+          Postion group of player as listed by NFL
+        type: string
+        examples: [DB, DL, LB, OL, QB, RB, SPEC, TE, WR]
+        todo: |
+          - Only 9 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: position
+        description: >-
+          Position of player as listed by NFL
+        type: string
+        examples: [C, FS, MLB, P, WR]
+      - name: ngs_position_group
+        description: >-
+          Position group of player as listed by Next Gen Stats
+        type: string
+        examples: [DB, KO, OL, RB, WR]
+      - name: ngs_position
+        description: >-
+          Position of player as listed by Next Gen Stats
+        type: string
+        examples: [C, FRT, KR1, PLGN, WR]
+      - name: height
+        description: >-
+          Height of player (inches)
+        type: number
+        range: [64, 83]
+        examples: [64, 69, 74, 78, 83]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: weight
+        description: >-
+          Weight of player (lbs)
+        type: number
+        range: [0, 1794]
+        examples: [1, 207, 270, 314, 388]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: headshot
+        description: >-
+          NFL headshot url for player
+        type: string
+        examples:
+          - "https://static.www.nfl.com/image/private/f_auto,q_auto/league/a6u80i2…"
+          - "https://static.www.nfl.com/image/private/f_auto,q_auto/league/ldkathh…"
+          - "https://static.www.nfl.com/image/private/f_auto,q_auto/league/sw4bsc6…"
+          - "https://static.www.nfl.com/image/private/f_auto,q_auto/league/ygncxfe…"
+          - "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wkq3kmgt…"
+      - name: college_name
+        description: >-
+          Official college (usually the last one attended)
+        type: string
+        examples:
+          - Abilene Christian; Davis Elkins
+          - Georgia; Gulf Coast CC; Mississippi
+          - Oklahoma State; West Virginia
+          - TCU; Oklahoma
+          - Yale; Western Ontario
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: college_conference
+        description: >-
+          Conference of college
+        type: string
+        examples:
+          - American Athletic Conference
+          - Great Lakes Intercollegiate Athletic Conference
+          - Midwest Conference
+          - Ontario Universities Athletic Association
+          - Wisconsin Intercollegiate Athletic Conference
+      - name: jersey_number
+        description: >-
+          Latest jersey number of player
+        type: string
+        examples: ["0", "32", "56", "75", "99"]
+      - name: rookie_season
+        description: >-
+          4 digit number indicating which season the player was a rookie
+        type: number
+        range: [1974, 2026]
+        examples: [1974, 1988, 2001, 2012, 2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: last_season
+        description: >-
+          4 digit number indicating which season the player was active the last
+          time
+        type: number
+        range: [1974, 2026]
+        examples: [1974, 1988, 2001, 2012, 2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: latest_team
+        description: >-
+          Latest team the player was listed in
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: status
+        description: >-
+          Roster status: describes things like Active, Inactive, Injured
+          Reserve, Practice Squad etc
+        type: string
+        examples: [ACT, CUT, DEV, EXE, INA, NWT, PUP, RES, RET, RSN, RSR, SUS]
+        todo: |
+          - Only 12 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: ngs_status
+        description: >-
+          Next Gen Stats variant of status
+        type: string
+        examples: [A02, EXE, RET, SUS, UFA]
+      - name: ngs_status_short_description
+        description: >-
+          Next Gen Stats status description
+        type: string
+        examples: [Active, PS/Pro, R/I; NOT 90, R/NFIN; Not 90, Waivers/No Rec.]
+      - name: years_of_experience
+        description: >-
+          Years played in league
+        type: number
+        range: [0, 26]
+        examples: [0, 7, 14, 19, 26]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: pff_position
+        description: >-
+          Position of player as listed by PFF
+        type: string
+        examples: [C, FB, LB, S, WR]
+      - name: pff_status
+        description: >-
+          Roster status as listed by PFF
+        type: string
+        examples: [A, APUP, DNR, I, IR, IRD, P, PINJ, PSUS, RNFI, RPUP, S]
+        todo: |
+          - Only 12 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: draft_year
+        description: >-
+          Year that player was drafted
+        type: number
+        range: [1974, 2026]
+        examples: [1974, 1988, 2001, 2012, 2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: draft_round
+        description: >-
+          Round that player was drafted in
+        type: number
+        range: [1, 17]
+        examples: [1, 5, 9, 13, 17]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: draft_pick
+        description: >-
+          Pick number of player
+        type: number
+        range: [1, 472]
+        examples: [4, 111, 220, 307, 472]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: draft_team
+        description: >-
+          Team that drafted player
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+
+  - name: rosters
+    source:
+      parquet: data/rosters.parquet
+    todo: |
+      - Write the table's `description`. What's the grain? What's the
+        population? How was the data collected?
+      - Record a `primary_key`, if present. `season` + `gsis_id` is unique, but
+        two 2026 players (Al-Jay Henderson, Spencer Triplett) have no
+        `gsis_id`, and key columns must be non-null.
+    columns:
+      - name: season
+        description: >-
+          NFL season. Defaults to current year after March, otherwise is
+          previous year.
+        type: number
+        range: [2026, 2026]
+        examples: [2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: team
+        description: >-
+          NFL team. Uses official abbreviations as per NFL.com
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: position
+        description: >-
+          Primary position as reported by NFL.com
+        type: string
+        examples: [DB, DL, K, LB, LS, OL, P, QB, RB, TE, WR]
+        todo: |
+          - Only 11 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: depth_chart_position
+        description: >-
+          Position assigned on depth chart. Not always accurate!
+        type: string
+        examples: [C, FS, MLB, QB, WR]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: jersey_number
+        description: >-
+          Jersey number. Often useful for joins by name/team/jersey.
+        type: number
+        range: [0, 99]
+        examples: [0, 26, 52, 73, 99]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: status
+        description: >-
+          Roster status: describes things like Active, Inactive, Injured
+          Reserve, Practice Squad etc
+        type: string
+        examples: [ACT, CUT, DEV, EXE, INA, RES, RET, TRC, TRD, TRT]
+        todo: |
+          - Only 10 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: full_name
+        description: >-
+          Full name as per NFL.com
+        type: string
+        examples:
+          - Alec Ingold
+          - Geno VanDeMark
+          - Kaiir Elam
+          - Rock Ya-Sin
+          - Zakee Wheatley
+        todo: |
+          - Specify `constraints`. Some options suggested by the data (distinct
+            count is approximate):
+            - constraints: [required, unique] # values look distinct & present
+            - constraints: [primary_key] # values look distinct & present
+            - constraints: [required] # all values present
+      - name: first_name
+        description: >-
+          First name as per NFL.com
+        type: string
+        examples: [Ahmad, Davontavean, Jamree, MarShawn, Victor]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: last_name
+        description: >-
+          Last name as per NFL.com
+        type: string
+        examples: [Abanikanda, Eboigbe, Hunt, Osborn, Young]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: birth_date
+        description: >-
+          Birthdate, as recorded by Sleeper API
+        type: date
+        range: [1983-12-02, 2005-09-07]
+      - name: height
+        description: >-
+          Official height, in inches
+        type: number
+        range: [65, 82]
+        examples: [65, 69, 74, 78, 82]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+      - name: weight
+        description: >-
+          Official weight, in pounds
+        type: number
+        range: [155, 380]
+        examples: [155, 211, 263, 301, 380]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: college
+        description: >-
+          Official college (usually the last one attended)
+        type: string
+        examples:
+          - Alabama; Maryland
+          - Georgia; Stanford
+          - NW Missouri State University
+          - TCU; Baylor
+          - Wisconsin; Tulane
+      - name: gsis_id
+        description: >-
+          Game Stats and Info Service ID: the primary ID for play-by-play data.
+        type: string
+        constraints: [foreign_key]
+        examples: [00-0027557, 00-0036374, 00-0039378, 00-0040535, 00-0041585]
+      - name: espn_id
+        description: >-
+          Player ID for ESPN API
+        type: string
+        examples: ["16460", "4046557", "4429111", "4597310", "5289897"]
+      - name: sportradar_id
+        description: >-
+          Player ID for Sportradar API
+        type: string
+        examples:
+          - 0097ded0-ea11-11ed-8d34-41182339b277
+          - 33d3d9a0-1bac-4a33-b1f5-381f5634c988
+          - 6d43a6f4-d210-40f7-a877-9169ae6a500d
+          - ad2258ab-67f0-41c2-bcf3-f3ba145187dc
+          - ff0950aa-357f-47b4-b4dd-d4374413ffc1
+      - name: yahoo_id
+        description: >-
+          Player ID for Yahoo API
+        type: string
+        examples: ["25739", "32418", "33778", "34378", "41344"]
+      - name: rotowire_id
+        description: >-
+          Player ID for Rotowire
+        type: string
+        examples: ["10458", "15283", "17710", "18705", "9393"]
+      - name: pff_id
+        description: >-
+          Player ID for Pro Football Focus
+        type: string
+        examples: ["100550", "144106", "41401", "60742", "99748"]
+      - name: pfr_id
+        description: >-
+          Player ID for Pro Football Reference
+        type: string
+        examples: [AddiTu00, GillBl00, MixoJo00, RileCa00, YuroBe00]
+      - name: fantasy_data_id
+        description: >-
+          Player ID for FantasyData
+        type: string
+        examples: ["15534", "22623", "24479", "26016", "28494"]
+      - name: sleeper_id
+        description: >-
+          Player ID for Sleeper API
+        type: string
+        examples: ["10227", "12096", "13860", "6453", "8755"]
+      - name: years_exp
+        description: >-
+          Years played in league
+        type: number
+        range: [0, 21]
+        examples: [0, 5, 11, 15, 21]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: headshot_url
+        description: >-
+          A URL string that points to player photos used by NFL.com (or
+          sometimes ESPN)
+        type: string
+        examples:
+          - "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/a42s7i0n…"
+          - "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/ivbjg2or…"
+          - "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nrqd1wao…"
+          - "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sovw0sc0…"
+          - "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/zvqf4b2k…"
+      - name: ngs_position
+        description: >-
+          Primary position as reported by the NextGen stats API.
+        type: string
+        examples: [EDGE, FLS, SLOT_CB, WR]
+        todo: |
+          - Only 4 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+      - name: week
+        description: >-
+          The most recent week of that season that a player appeared on the
+          roster.
+        type: number
+        range: [1, 15]
+        examples: [1, 5, 8, 12, 15]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: game_type
+        description: >-
+          The most recent game type of that season that a player appeared on
+          the roster.
+        type: string
+        examples: [REG]
+        todo: |
+          - Only 1 distinct values. Is this an enum? If so change `string` to
+            `enum` and `examples` to `values`.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: status_description_abbr
+        description: >-
+          A code corresponding to a particular NFL status.
+        type: string
+        examples: [A01, P01, P07, R05, W03]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: football_name
+        description: >-
+          The nickname or first name typically used by a player.
+        type: string
+        examples: [Ahmad, Decamerion, Jayden, Marte, Zay]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: esb_id
+        description: >-
+          Player ID for Elias Sports Bureau
+        type: string
+        examples: [ADK346075, FLU097161, NAI067484, SHI386967, ZVA415291]
+      - name: gsis_it_id
+        description: >-
+          Player ID for the GSIS IT API
+        type: string
+        examples: ["35731", "53854", "57349", "58987", "63751"]
+        todo: |
+          - Specify `constraints`. Some options suggested by the data (distinct
+            count is approximate):
+            - constraints: [required, unique] # values look distinct & present
+            - constraints: [primary_key] # values look distinct & present
+            - constraints: [required] # all values present
+      - name: smart_id
+        description: >-
+          Player ID hash for a player's ESB ID
+        type: string
+        examples:
+          - 32004144-4139-2115-dda7-1e943e0d454b
+          - 32004645-5230-0870-4c45-c5d8e887ea12
+          - 32004c41-5472-2766-be55-174e5be46e74
+          - 32005241-4e53-1858-8650-f46a457fd4e0
+          - 3200594f-5514-6550-d662-263c81d981b1
+      - name: entry_year
+        description: >-
+          The year a player first became eligible to play in the NFL.
+        type: number
+        range: [2005, 2026]
+        examples: [2005, 2011, 2017, 2021, 2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: rookie_year
+        description: >-
+          The year a player lost their rookie eligibility.
+        type: number
+        range: [2005, 2026]
+        examples: [2005, 2011, 2017, 2021, 2026]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+          - Specify `constraints`. Some options suggested by the data:
+            - constraints: [required] # all values present
+      - name: draft_club
+        description: >-
+          The team that originally drafted a player. NA if a player went
+          undrafted in their draft-eligible year.
+        type: string
+        examples: [ATL, DEN, LV, OAK, WAS]
+      - name: draft_number
+        description: >-
+          The number pick that was used to select a given player.
+        type: number
+        range: [1, 262]
+        examples: [1, 71, 148, 195, 262]
+        todo: |
+          - Pick a more specific numeric type, and keep whichever of `range` and
+            `examples` is appropriate.
+
+relationships:
+  - join: pbp.td_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.passer_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.receiver_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.rusher_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.lateral_receiver_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.lateral_rusher_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.lateral_sack_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.interception_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.lateral_interception_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.punt_returner_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.lateral_punt_returner_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.kickoff_returner_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.lateral_kickoff_returner_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.punter_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.kicker_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.own_kickoff_recovery_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.blocked_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.tackle_for_loss_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.tackle_for_loss_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.qb_hit_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.qb_hit_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.forced_fumble_player_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.forced_fumble_player_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.solo_tackle_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.solo_tackle_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.assist_tackle_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.assist_tackle_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.assist_tackle_3_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.assist_tackle_4_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.tackle_with_assist_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.tackle_with_assist_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.pass_defense_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.pass_defense_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.fumbled_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.fumbled_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.fumble_recovery_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.fumble_recovery_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.sack_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.half_sack_1_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.half_sack_2_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.penalty_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.safety_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.fantasy_player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.passer_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.rusher_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.receiver_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.fantasy_id = players.gsis_id
+    cardinality: many-to-one
+  - join: rosters.gsis_id = players.gsis_id
+    cardinality: many-to-one
