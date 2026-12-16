@@ -5418,6 +5418,8 @@ tables:
           - "REG"
           - "POST"
       - name: game_type
+        description: >-
+          What type of game? One of REG, WC, DIV, CON, SB
         type: enum
         constraints: [required]
         values:
@@ -5426,8 +5428,6 @@ tables:
           - "DIV"
           - "CON"
           - "SB"
-        todo: |
-          - Add a `description`.
       - name: team
         description: >-
           Team of injured player
@@ -6542,58 +6542,59 @@ tables:
         units: yards
         range: [-2, 1643]
       - name: intended_air_yards
+        description: >-
+          Intended air yards (PFR: IAY): yards the ball traveled in the air past
+          the line of scrimmage on all pass attempts, completed or not.
         type: number(quantity)
         units: yards
         range: [-6, 5358]
-        todo: |
-          - Add a `description`.
       - name: intended_air_yards_per_pass_attempt
+        description: >-
+          Intended air yards per pass attempt (PFR: IAY/PA).
         type: number(quantity)
         units: yards
         range: [-6, 39]
-        todo: |
-          - Add a `description`.
       - name: completed_air_yards
+        description: >-
+          Completed air yards (PFR: CAY): air yards on completed passes.
         type: number(quantity)
         units: yards
         range: [-8, 2857]
-        todo: |
-          - Add a `description`.
       - name: completed_air_yards_per_completion
+        description: >-
+          Completed air yards per completion (PFR: CAY/Cmp).
         type: number(quantity)
         units: yards
         range: [-7, 35]
-        todo: |
-          - Add a `description`.
       - name: completed_air_yards_per_pass_attempt
+        description: >-
+          Completed air yards per pass attempt (PFR: CAY/PA).
         type: number(quantity)
         units: yards
         range: [-6, 35]
-        todo: |
-          - Add a `description`.
       - name: pass_yards_after_catch
+        description: >-
+          Yards after the catch on completed passes (PFR: YAC).
         type: number(quantity)
         units: yards
         range: [-1, 2635]
-        todo: |
-          - Add a `description`.
       - name: pass_yards_after_catch_per_completion
+        description: >-
+          Yards after the catch per completion (PFR: YAC/Cmp).
         type: number(quantity)
         units: yards
         range: [-1, 34]
-        todo: |
-          - Add a `description`.
       - name: scrambles
+        description: >-
+          Number of scrambles (PFR: Scrm).
         type: number(quantity)
         range: [0, 73]
-        todo: |
-          - Add a `description`.
       - name: scramble_yards_per_attempt
+        description: >-
+          Rushing yards per scramble (PFR: Yds/Scr).
         type: number(quantity)
         units: yards
         range: [1, 19.5]
-        todo: |
-          - Add a `description`.
 
   - name: player_stats
     source:
@@ -6675,6 +6676,9 @@ tables:
           - "REG"
           - "POST"
       - name: game_id
+        description: >-
+          The nflverse game id of the form '{season}_{week}_{away
+          abbreviation}_{home abbreviation}'.
         type: string
         constraints: [foreign_key]
         examples:
@@ -6683,8 +6687,6 @@ tables:
           - 2026_08_LAC_LA
           - 2026_11_MIN_SF
           - 2026_14_TB_BAL
-        todo: |
-          - Add a `description`.
       - name: team
         description: >-
           Abbreviation of player's team
@@ -6787,25 +6789,29 @@ tables:
         type: number(quantity)
         range: [-0.286, 363]
       - name: passing_10
+        description: >-
+          The number of passes that gained 10 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 26]
-        todo: |
-          - Add a `description`.
       - name: passing_16
+        description: >-
+          The number of passes that gained 16 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 16]
-        todo: |
-          - Add a `description`.
       - name: passing_20
+        description: >-
+          The number of passes that gained 20 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 12]
-        todo: |
-          - Add a `description`.
       - name: passing_40
+        description: >-
+          The number of passes that gained 40 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: carries
         description: >-
           The number of official rush attempts (incl. scrambles and kneel
@@ -6855,25 +6861,29 @@ tables:
         type: number(quantity)
         range: [0, 2]
       - name: rushing_10
+        description: >-
+          The number of runs that gained 10 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 10]
-        todo: |
-          - Add a `description`.
       - name: rushing_12
+        description: >-
+          The number of runs that gained 12 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 9]
-        todo: |
-          - Add a `description`.
       - name: rushing_20
+        description: >-
+          The number of runs that gained 20 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 7]
-        todo: |
-          - Add a `description`.
       - name: rushing_40
+        description: >-
+          The number of runs that gained 40 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 3]
-        todo: |
-          - Add a `description`.
       - name: receptions
         description: >-
           The number of pass receptions. Lateral receptions officially don't
@@ -6940,25 +6950,29 @@ tables:
         type: number(quantity)
         range: [0, 2]
       - name: receiving_10
+        description: >-
+          The number of receptions that gained 10 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 15]
-        todo: |
-          - Add a `description`.
       - name: receiving_16
+        description: >-
+          The number of receptions that gained 16 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 9]
-        todo: |
-          - Add a `description`.
       - name: receiving_20
+        description: >-
+          The number of receptions that gained 20 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 7]
-        todo: |
-          - Add a `description`.
       - name: receiving_40
+        description: >-
+          The number of receptions that gained 40 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 3]
-        todo: |
-          - Add a `description`.
       - name: racr
         description: >-
           Receiving (yards) Air (yards) Conversion Ratio - the number of
@@ -7067,30 +7081,30 @@ tables:
         type: number(quantity)
         range: [0, 3]
       - name: def_punt_blocks
+        description: >-
+          Number of punts blocked on defense.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: def_pat_blocks
+        description: >-
+          Number of extra point attempts blocked on defense.
         type: number(quantity)
         range: [0, 1]
-        todo: |
-          - Add a `description`.
       - name: def_fg_blocks
+        description: >-
+          Number of field goal attempts blocked on defense.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: def_2pt_atts
+        description: >-
+          Number of attempted 2 point conversion returns.
         type: number(quantity)
         range: [0, 1]
-        todo: |
-          - Add a `description`.
       - name: def_2pt_made
+        description: >-
+          Number of successful 2 point conversion returns.
         type: number(quantity)
         range: [0, 1]
-        todo: |
-          - Add a `description`.
       - name: misc_yards
         description: >-
           Miscellaneous yards attributed to this player
@@ -7136,30 +7150,34 @@ tables:
         units: yards
         range: [0, 195]
       - name: fumbles_forced_by_opp
+        description: >-
+          The number of fumbles by the player. The fumble was forced by the
+          opponent.
         type: number(quantity)
         range: [0, 5]
-        todo: |
-          - Add a `description`.
       - name: fumbles_not_forced
+        description: >-
+          The number of fumbles by the player. The fumble was NOT forced by the
+          opponent.
         type: number(quantity)
         range: [0, 5]
-        todo: |
-          - Add a `description`.
       - name: fumbles_out_of_bounds
+        description: >-
+          The number of fumbles by the player, and the ball went out of bounds.
+          The fumble may or may not have been forced.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: fumbles_total
+        description: >-
+          The total number of fumbles by the player. Equals
+          `fumbles_forced_by_opp` + `fumbles_not_forced`.
         type: number(quantity)
         range: [0, 6]
-        todo: |
-          - Add a `description`.
       - name: fumbles_lost_total
+        description: >-
+          The total number of fumbles lost by the player.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: punt_returns
         description: >-
           Count of punt returns by this player
@@ -7371,74 +7389,77 @@ tables:
         units: yards
         range: [0, 68]
       - name: pt_att
+        description: >-
+          Kicked punts.
         type: number(quantity)
         range: [0, 13]
-        todo: |
-          - Add a `description`.
       - name: pt_blocked
+        description: >-
+          Kicked punts that were blocked.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: pt_long
+        description: >-
+          Longest punt kicked.
         type: number(quantity)
         units: yards
         range: [8, 90]
-        todo: |
-          - Add a `description`.
       - name: pt_yards
+        description: >-
+          Length of punts kicked.
         type: number(quantity)
         units: yards
         range: [-2, 564]
-        todo: |
-          - Add a `description`.
       - name: pt_inside_20
+        description: >-
+          The number of punts where the RETURN ended inside the opponent's 20
+          yard line.
         type: number(quantity)
         range: [0, 8]
-        todo: |
-          - Add a `description`.
       - name: pt_out_of_bounds
+        description: >-
+          The number of punts that went out of bounds without return.
         type: number(quantity)
         range: [0, 6]
-        todo: |
-          - Add a `description`.
       - name: pt_downed
+        description: >-
+          The number of punts downed without return.
         type: number(quantity)
         range: [0, 6]
-        todo: |
-          - Add a `description`.
       - name: pt_touchback
+        description: >-
+          The number of punts that resulted in a touchback.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: pt_fair_caught
+        description: >-
+          The number of punts that resulted in a fair catch.
         type: number(quantity)
         range: [0, 7]
-        todo: |
-          - Add a `description`.
       - name: pt_returned
+        description: >-
+          The number of punts that were returned by the opponent team.
         type: number(quantity)
         range: [0, 9]
-        todo: |
-          - Add a `description`.
       - name: pt_return_yards
+        description: >-
+          The punt return yardage of the opponent team.
         type: number(quantity)
         units: yards
         range: [-16, 199]
-        todo: |
-          - Add a `description`.
       - name: pt_return_tds
+        description: >-
+          The number of punts that were returned for a touchdown by the opponent
+          team.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: pt_net_yards
+        description: >-
+          Net punt yardage. Equals `pt_yards` - `pt_return_yards` -
+          `pt_touchback` * `20`.
         type: number(quantity)
         units: yards
         range: [-66, 529]
-        todo: |
-          - Add a `description`.
       - name: fantasy_points
         description: >-
           Standard fantasy points.
@@ -7486,6 +7507,9 @@ tables:
           - "REG"
           - "POST"
       - name: game_id
+        description: >-
+          The nflverse game id of the form '{season}_{week}_{away
+          abbreviation}_{home abbreviation}'.
         type: string
         constraints: [foreign_key]
         examples:
@@ -7494,8 +7518,6 @@ tables:
           - 2026_08_LAC_LA
           - 2026_11_MIN_SF
           - 2026_14_TB_BAL
-        todo: |
-          - Add a `description`.
       - name: opponent_team
         description: >-
           Abbreviation of opponent team
@@ -7587,25 +7609,29 @@ tables:
         type: number(quantity)
         range: [0, 2]
       - name: passing_10
+        description: >-
+          The number of passes that gained 10 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 26]
-        todo: |
-          - Add a `description`.
       - name: passing_16
+        description: >-
+          The number of passes that gained 16 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 16]
-        todo: |
-          - Add a `description`.
       - name: passing_20
+        description: >-
+          The number of passes that gained 20 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 12]
-        todo: |
-          - Add a `description`.
       - name: passing_40
+        description: >-
+          The number of passes that gained 40 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: carries
         description: >-
           The number of official rush attempts (incl. scrambles and kneel
@@ -7655,25 +7681,29 @@ tables:
         type: number(quantity)
         range: [0, 2]
       - name: rushing_10
+        description: >-
+          The number of runs that gained 10 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 14]
-        todo: |
-          - Add a `description`.
       - name: rushing_12
+        description: >-
+          The number of runs that gained 12 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 12]
-        todo: |
-          - Add a `description`.
       - name: rushing_20
+        description: >-
+          The number of runs that gained 20 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 8]
-        todo: |
-          - Add a `description`.
       - name: rushing_40
+        description: >-
+          The number of runs that gained 40 or more yards. Some define this as
+          an 'explosive' play.
         type: number(quantity)
         range: [0, 3]
-        todo: |
-          - Add a `description`.
       - name: receptions
         description: >-
           The number of pass receptions. Lateral receptions officially don't
@@ -7740,25 +7770,29 @@ tables:
         type: number(quantity)
         range: [0, 2]
       - name: receiving_10
+        description: >-
+          The number of receptions that gained 10 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 26]
-        todo: |
-          - Add a `description`.
       - name: receiving_16
+        description: >-
+          The number of receptions that gained 16 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 16]
-        todo: |
-          - Add a `description`.
       - name: receiving_20
+        description: >-
+          The number of receptions that gained 20 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 12]
-        todo: |
-          - Add a `description`.
       - name: receiving_40
+        description: >-
+          The number of receptions that gained 40 or more yards. Some define
+          this as an 'explosive' play.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: special_teams_tds
         description: >-
           Total number of kick/punt return touchdowns
@@ -7844,30 +7878,30 @@ tables:
         type: number(quantity)
         range: [0, 2]
       - name: def_punt_blocks
+        description: >-
+          Number of punts blocked on defense.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: def_pat_blocks
+        description: >-
+          Number of extra point attempts blocked on defense.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: def_fg_blocks
+        description: >-
+          Number of field goal attempts blocked on defense.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: def_2pt_atts
+        description: >-
+          Number of attempted 2 point conversion returns.
         type: number(quantity)
         range: [0, 1]
-        todo: |
-          - Add a `description`.
       - name: def_2pt_made
+        description: >-
+          Number of successful 2 point conversion returns.
         type: number(quantity)
         range: [0, 1]
-        todo: |
-          - Add a `description`.
       - name: misc_yards
         description: >-
           Miscellaneous yards attributed to this team
@@ -7918,30 +7952,34 @@ tables:
         type: number(quantity)
         range: [0, 9]
       - name: fumbles_forced_by_opp
+        description: >-
+          The number of fumbles by the team. The fumble was forced by the
+          opponent.
         type: number(quantity)
         range: [0, 7]
-        todo: |
-          - Add a `description`.
       - name: fumbles_not_forced
+        description: >-
+          The number of fumbles by the team. The fumble was NOT forced by the
+          opponent.
         type: number(quantity)
         range: [0, 7]
-        todo: |
-          - Add a `description`.
       - name: fumbles_out_of_bounds
+        description: >-
+          The number of fumbles by the team, and the ball went out of bounds.
+          The fumble may or may not have been forced.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: fumbles_total
+        description: >-
+          The total number of fumbles by the team. Equals
+          `fumbles_forced_by_opp` + `fumbles_not_forced`.
         type: number(quantity)
         range: [0, 8]
-        todo: |
-          - Add a `description`.
       - name: fumbles_lost_total
+        description: >-
+          The total number of fumbles lost by the team.
         type: number(quantity)
         range: [0, 5]
-        todo: |
-          - Add a `description`.
       - name: punt_returns
         description: >-
           Count of punt returns by this team
@@ -8153,74 +8191,77 @@ tables:
         units: yards
         range: [0, 68]
       - name: pt_att
+        description: >-
+          Kicked punts.
         type: number(quantity)
         range: [0, 13]
-        todo: |
-          - Add a `description`.
       - name: pt_blocked
+        description: >-
+          Kicked punts that were blocked.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: pt_long
+        description: >-
+          Longest punt kicked.
         type: number(quantity)
         units: yards
         range: [13, 90]
-        todo: |
-          - Add a `description`.
       - name: pt_yards
+        description: >-
+          Length of punts kicked.
         type: number(quantity)
         units: yards
         range: [0, 564]
-        todo: |
-          - Add a `description`.
       - name: pt_inside_20
+        description: >-
+          The number of punts where the RETURN ended inside the opponent's 20
+          yard line.
         type: number(quantity)
         range: [0, 8]
-        todo: |
-          - Add a `description`.
       - name: pt_out_of_bounds
+        description: >-
+          The number of punts that went out of bounds without return.
         type: number(quantity)
         range: [0, 6]
-        todo: |
-          - Add a `description`.
       - name: pt_downed
+        description: >-
+          The number of punts downed without return.
         type: number(quantity)
         range: [0, 6]
-        todo: |
-          - Add a `description`.
       - name: pt_touchback
+        description: >-
+          The number of punts that resulted in a touchback.
         type: number(quantity)
         range: [0, 4]
-        todo: |
-          - Add a `description`.
       - name: pt_fair_caught
+        description: >-
+          The number of punts that resulted in a fair catch.
         type: number(quantity)
         range: [0, 7]
-        todo: |
-          - Add a `description`.
       - name: pt_returned
+        description: >-
+          The number of punts that were returned by the opponent team.
         type: number(quantity)
         range: [0, 9]
-        todo: |
-          - Add a `description`.
       - name: pt_return_yards
+        description: >-
+          The punt return yardage of the opponent team.
         type: number(quantity)
         units: yards
         range: [-16, 199]
-        todo: |
-          - Add a `description`.
       - name: pt_return_tds
+        description: >-
+          The number of punts that were returned for a touchdown by the opponent
+          team.
         type: number(quantity)
         range: [0, 2]
-        todo: |
-          - Add a `description`.
       - name: pt_net_yards
+        description: >-
+          Net punt yardage. Equals `pt_yards` - `pt_return_yards` -
+          `pt_touchback` * `20`.
         type: number(quantity)
         units: yards
         range: [-46, 529]
-        todo: |
-          - Add a `description`.
 
   - name: schedules
     source:
@@ -8410,10 +8451,11 @@ tables:
           - "401437654"
           - "401873151"
       - name: ftn
+        description: >-
+          The id of the game issued by [FTN](https://ftndata.com/). Matches
+          `ftn_game_id` in ftn_charting.
         type: number(id)
         examples: [5065, 5598, 6096, 6921, 7288]
-        todo: |
-          - Add a `description`.
       - name: away_rest
         description: >-
           Days of rest that the away team is coming off of.
