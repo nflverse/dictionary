@@ -3,3 +3,5 @@ data/
 # Rendered site
 _site/
 .Rhistory
+# Downloaded release assets and their manifest (scripts/data.R)
+cache/

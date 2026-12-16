@@ -14,23 +14,41 @@ ff_playerids (3) that players doesn't have.
 
 ## Working on the dictionary
 
-Needs the data-dict CLI (`uv tool install data-dict-yaml==0.0.3`) and R with
-arrow and jsonlite.
+Needs the data-dict CLI (`uv tool install data-dict-yaml==0.0.3`), the DuckDB
+CLI, `gh` (authenticated), `jq` and `curl`.
 
 ```sh
-scripts/download.sh                    # release assets -> data/<dataset>.parquet
+scripts/data.sh                        # all seasons since 1999 -> data/<table>.parquet
+scripts/data.sh --latest               # latest season only, for validation
 data-dict validate-spec data-dict.yaml # the YAML alone
 data-dict validate-data data-dict.yaml # names, types, values, keys vs. data/
 mkdir -p _site && data-dict render data-dict.yaml -o _site/index.html
 ```
 
-`data/` and `_site/` are git-ignored. Every open `todo` is reported as an
-S31 warning; that list is the remaining work.
+`scripts/data.sh` lists each release's assets with the GitHub API, keeps
+downloads in `cache/` with their `updated_at` and size, and downloads only new
+or changed assets, in parallel (`curl --parallel`). Datasets split by season
+are bound into one file per table with DuckDB (`union_by_name`); a table is
+rebound only when one of its files changed. A full run from an empty cache
+takes about 90 seconds (~670 MB); with nothing changed about 30 seconds, mostly
+API calls. The site is built from all seasons, so its row counts and value
+profiles cover the whole dataset (`.github/workflows/site.yaml`, which caches
+`cache/` between runs). Validation uses `--latest`: the rules are checked on
+the current season.
 
-To add a table: add it to `scripts/download.sh` and `scripts/migrate.R`,
-then `scripts/download.sh <dataset>`, `data-dict draft data/<dataset>.parquet
--o data-dict.yaml` (appends a table, leaves the rest of the file alone) and
-`Rscript scripts/migrate.R`.
+Exceptions: depth_charts starts in 2025 (earlier seasons have a different
+schema, which the dictionary doesn't describe). ff_playerids and ff_rankings
+are skipped until they are published as parquet (dynastyprocess only has
+.rds and .csv), so their sections have no profiles and `validate-data`
+reports their missing source (M05).
+
+`data/`, `cache/` and `_site/` are git-ignored. Every open `todo` is reported
+as an S31 warning; that list is the remaining work.
+
+To add a table: add it to `scripts/data.sh` and `scripts/migrate.R`, then
+`scripts/data.sh --latest <table>`, `data-dict draft data/<table>.parquet -o
+data-dict.yaml` (appends a table, leaves the rest of the file alone) and
+`Rscript scripts/migrate.R` (needs R with jsonlite).
 
 ## Context: the nflverse.com hub
 
@@ -85,9 +103,9 @@ The scheduled schema check (below) catches a missed second one.
    dropped, see below) into one `data-dict.yaml`. Before migrating
    everything, prototype pbp, players and rosters with their keys and
    relationships. Per dataset:
-   1. `scripts/download.sh` saves the latest season's file (or the only
-      file) as `data/<dataset>.parquet`. nflverse doesn't mix schemas across
-      seasons, so one season stands for all of them.
+   1. `scripts/data.sh --latest` saves the latest season's file (or the only
+      file) as `data/<table>.parquet`. Schemas rarely change across seasons
+      (depth_charts did in 2025), so one season stands for all of them.
    2. `data-dict draft data/<dataset>.parquet` makes one table, named after
       the file, with `source` set to it, inferred types, observed ranges, ~5
       examples per column and `todo` notes (descriptions, enum candidates,
@@ -116,7 +134,7 @@ The scheduled schema check (below) catches a missed second one.
    local parquet files (a `source` is a path relative to the dictionary file;
    it can't fetch URLs). For datasets released per season, only the latest
    season is checked: schemas don't differ between seasons, and that keeps
-   the pbp download small. `scripts/download.sh` saves every file under a
+   the job fast (`scripts/data.sh --latest`). Every table is saved under a
    name without the season (`data/pbp.parquet`), so `source` paths never
    change. The producer workflows don't change. Failures warn rather
    than block, since some upstream sources change columns without notice.
@@ -179,7 +197,7 @@ Some dictionaries document fields nested in list/struct columns as
 `parent.child`.
 
 The 23 current dictionaries became 24 tables. Each is drafted from the file
-nflreadr's default loader reads (`scripts/download.sh` lists the URLs):
+nflreadr's default loader reads (`scripts/data.sh` lists the sources):
 
 - `nextgenstats` covers three files, so it became `ngs_passing`,
   `ngs_receiving` and `ngs_rushing`, each with the descriptions of its own
@@ -187,12 +205,13 @@ nflreadr's default loader reads (`scripts/download.sh` lists the URLs):
 - `roster_status` isn't a dataset: it labels the codes in rosters' `status`
   column, which is now an `enum` with those labels.
 - `ffopps` is the table `ff_opportunity` (`ep_weekly`, from
-  ffverse/ffopportunity). `ff_playerids` and `ff_rankings` come from
-  dynastyprocess/data as `.rds`; the download script converts them to
-  parquet.
+  ffverse/ffopportunity).
 - `player_stats` and `team_stats` are the weekly files of the `stats_player`
   and `stats_team` releases, `espn_qbr` the season-level file, `pfr_passing`
   the season-level PFR passing file, `schedules` `schedules/games.parquet`.
+- `ff_playerids` and `ff_rankings` were drafted from dynastyprocess's `.rds`
+  files converted to parquet; they need a parquet release before the build
+  can profile and validate them again.
 - contracts' nested `season_history` and `contract_history` are
   `list(struct)` columns with their fields described (`draft` can't profile
   nested columns).

@@ -1,0 +1,80 @@
+name: Build site
+
+# Renders the dictionary with every season of data (row counts and value
+# profiles on the page) and deploys it to GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DATA_DICT_VERSION: 0.0.3
+  DUCKDB_VERSION: v2.0.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Downloaded release assets and their manifest. scripts/data.sh only
+      # downloads assets whose updated_at or size changed since.
+      - name: Restore data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: Install DuckDB CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL "https://github.com/duckdb/duckdb/releases/download/${DUCKDB_VERSION}/duckdb-cli-linux-amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install data-dict
+        run: uv tool install "data-dict-yaml==${DATA_DICT_VERSION}"
+
+      - name: Download and bind data
+        id: data
+        run: scripts/data.sh
+
+      - name: Save data cache
+        if: steps.data.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: data-${{ github.run_id }}
+
+      - name: Render
+        run: |
+          mkdir -p _site
+          data-dict render data-dict.yaml -o _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

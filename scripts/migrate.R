@@ -3,7 +3,7 @@
 # After drafting a dataset from its downloaded file (the table is named after
 # the file, so data/pbp.parquet becomes table `pbp` with that `source`):
 #
-#   scripts/download.sh pbp
+#   scripts/data.sh --latest pbp
 #   data-dict draft data/pbp.parquet -o data-dict.yaml
 #   Rscript scripts/migrate.R
 #

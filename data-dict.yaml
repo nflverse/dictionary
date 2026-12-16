@@ -2629,7 +2629,7 @@ tables:
 
   - name: rosters
     description: >-
-      Season rosters, one row per player and team per season, 1920 onwards, with
+      Season rosters, one row per player and team per season, 1999 onwards, with
       the player's IDs on other platforms and roster status.
     source:
       parquet: data/rosters.parquet
@@ -2644,7 +2644,7 @@ tables:
           previous year.
         type: number(ordinal)
         constraints: [required]
-        range: [1920, 2026]
+        range: [1999, 2026]
       - name: team
         description: >-
           NFL team. Uses official abbreviations as per NFL.com
@@ -2721,7 +2721,7 @@ tables:
           Official height, in inches
         type: number(quantity)
         units: inches
-        range: [61, 84]
+        range: [65, 83]
       - name: weight
         description: >-
           Official weight, in pounds
