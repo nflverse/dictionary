@@ -149,6 +149,14 @@ columns. Checked in the data-dict source (v0.0.3) and in the prototype:
   `foreign_key`, each with its own relationship. pbp has 48 (the
   `*_player_id` columns plus `passer_id`, `rusher_id`, `receiver_id`, `id`,
   `fantasy_id`), all to `players.gsis_id`, and each is checked (D05).
+- **Only one key per table can be referenced.** A `foreign_key` must point at
+  the `primary_key` (S01), and a table has one (several `primary_key`
+  columns form one composite key). PFR IDs (combine, draft_picks,
+  ff_playerids, pfr_passing, rosters, snap_counts, trades) therefore join to
+  `players.pfr_id`, which is `unique`, through relationships without
+  `foreign_key`: documented and drawn, but their values aren't checked. The
+  missing IDs found by hand are `todo`s on those relationships. Worth a
+  data-dict issue: allow foreign keys to `unique` columns.
 - **Limitation:** a composite foreign key is checked column by column, not as
   a pair. Every participation `play_id` must exist somewhere in pbp's
   `play_id`, but the `(game_id, play_id)` pair itself isn't checked. Cardinality

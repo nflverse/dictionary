@@ -3795,6 +3795,7 @@ tables:
         description: >-
           Pro-Football-Reference ID for player
         type: string
+        constraints: [unique]
         examples: [AdamAn20, DuprMa01, JenkJe00, PortKe20, ZandMi20]
       - name: pff_id
         description: >-
@@ -14382,6 +14383,46 @@ relationships:
     cardinality: many-to-one
   - join: schedules.home_qb_id = players.gsis_id
     cardinality: many-to-one
+  - join: combine.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+      - 242 pfr_ids aren't in players, e.g. BabeBi00, TaylCh04 (prospects who
+        never played?)
+  - join: draft_picks.pfr_player_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+      - 79 pfr_player_ids aren't in players, e.g. PankIr20, HeatJo20.
+  - join: ff_playerids.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+      - 24 pfr_ids aren't in players, e.g. McDoCo00, HarrDe11.
+  - join: pfr_passing.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+  - join: rosters.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+  - join: snap_counts.pfr_player_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+  - join: trades.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    todo: |
+      - Not checked by validate-data: a `foreign_key` must reference the
+        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+      - 17 pfr_ids aren't in players, e.g. StinJo20, GWa20.
   - join: pbp.game_id = schedules.game_id
     cardinality: many-to-one
   - join: ff_opportunity.game_id = schedules.game_id
