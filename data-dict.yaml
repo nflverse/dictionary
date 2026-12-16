@@ -63,11 +63,11 @@ tables:
         description: >-
           'REG' or 'POST' indicating if the game belongs to regular or post
           season.
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
@@ -86,11 +86,10 @@ tables:
       - name: posteam_type
         description: >-
           String indicating whether the posteam team is home or away.
-        type: string
-        examples: [away, home]
-        todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "home"
+          - "away"
       - name: defteam
         description: >-
           String abbreviation for the team on defense.
@@ -139,11 +138,12 @@ tables:
         description: >-
           String indicating which half the play is in, either Half1, Half2, or
           Overtime.
-        type: string
-        examples: [Half1, Half2, Overtime]
+        type: enum
+        values:
+          - "Half1"
+          - "Half2"
+          - "Overtime"
         todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: quarter_end
@@ -236,20 +236,17 @@ tables:
           (includes scrambles), punt, field_goal, kickoff, extra_point,
           qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for
           rows indicating end of play.
-        type: string
-        examples:
-          - extra_point
-          - field_goal
-          - kickoff
-          - no_play
-          - pass
-          - punt
-          - qb_kneel
-          - qb_spike
-          - run
-        todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "pass"
+          - "run"
+          - "punt"
+          - "field_goal"
+          - "kickoff"
+          - "extra_point"
+          - "qb_kneel"
+          - "qb_spike"
+          - "no_play"
       - name: yards_gained
         description: >-
           Numeric yards gained (or lost) by the possessing team, excluding
@@ -308,19 +305,18 @@ tables:
       - name: pass_length
         description: >-
           String indicator for pass length: short or deep.
-        type: string
-        examples: [deep, short]
-        todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "short"
+          - "deep"
       - name: pass_location
         description: >-
           String indicator for pass location: left, middle, or right.
-        type: string
-        examples: [left, middle, right]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "left"
+          - "middle"
+          - "right"
       - name: air_yards
         description: >-
           Numeric value for distance in yards perpendicular to the line of
@@ -339,28 +335,28 @@ tables:
       - name: run_location
         description: >-
           String indicator for location of run: left, middle, or right.
-        type: string
-        examples: [left, middle, right]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "left"
+          - "middle"
+          - "right"
       - name: run_gap
         description: >-
           String indicator for line gap of run: end, guard, or tackle
-        type: string
-        examples: [end, guard, tackle]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "guard"
+          - "tackle"
+          - "end"
       - name: field_goal_result
         description: >-
           String indicator for result of field goal attempt: made, missed, or
           blocked.
-        type: string
-        examples: [blocked, made, missed]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "made"
+          - "missed"
+          - "blocked"
       - name: kick_distance
         description: >-
           Numeric distance in yards for kickoffs, field goals, and punts.
@@ -372,21 +368,21 @@ tables:
           String indicator for the result of the extra point attempt: good,
           failed, blocked, safety (touchback in defensive endzone is 1 point
           apparently), or aborted.
-        type: string
-        examples: [blocked, failed, good]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "good"
+          - "failed"
+          - "blocked"
+          - "aborted"
       - name: two_point_conv_result
         description: >-
           String indicator for result of two point conversion attempt: success,
           failure, safety (touchback in defensive endzone is 1 point
           apparently), or return.
-        type: string
-        examples: [failure, success]
-        todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "success"
+          - "failure"
       - name: home_timeouts_remaining
         description: >-
           Numeric timeouts remaining in the half for the home team.
@@ -1290,9 +1286,6 @@ tables:
           - 00-0039491
           - 00-0039811
           - 00-0040734
-        todo: |
-          - Only 12 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: lateral_receiver_player_name
         description: >-
           String name for the player that received the last(!) lateral on a
@@ -1315,9 +1308,6 @@ tables:
           - T.Bass
           - T.Henderson
           - Z.Knight
-        todo: |
-          - Only 12 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: lateral_receiving_yards
         description: >-
           Numeric yards by the `lateral_receiver_player_name` in pass plays
@@ -1333,9 +1323,6 @@ tables:
         type: string
         constraints: [foreign_key]
         examples: [00-0039851]
-        todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: lateral_rusher_player_name
         description: >-
           String name for the player that received the last(!) lateral on a run
@@ -1346,9 +1333,6 @@ tables:
           yards.
         type: string
         examples: [D.Maye]
-        todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: lateral_rushing_yards
         description: >-
           Numeric yards by the `lateral_rusher_player_name` in run plays with
@@ -1434,18 +1418,12 @@ tables:
         type: string
         constraints: [foreign_key]
         examples: [00-0034843, 00-0037093]
-        todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: lateral_kickoff_returner_player_name
         description: >-
           String name for the player that received the lateral on a kickoff
           return.
         type: string
         examples: [D.Young, M.Hughes]
-        todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: punter_player_id
         description: >-
           Unique identifier for the punter.
@@ -1474,17 +1452,11 @@ tables:
         type: string
         constraints: [foreign_key]
         examples: [00-0036463, 00-0039864, 00-0041112]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: own_kickoff_recovery_player_name
         description: >-
           String name for the player that recovered their own kickoff.
         type: string
         examples: [C.Blair, D.Taylor-Demerson, H.Perkins]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: blocked_player_id
         description: >-
           Unique identifier for the player that blocked the punt or FG.
@@ -1573,26 +1545,17 @@ tables:
           Team of one of the players with a forced fumble.
         type: string
         examples: [ARI, CIN, IND, LA, SF]
-        todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: forced_fumble_player_2_player_id
         description: >-
           Unique identifier of one of the players with a forced fumble.
         type: string
         constraints: [foreign_key]
         examples: [00-0033217, 00-0036646, 00-0036900, 00-0037841, 00-0041068]
-        todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: forced_fumble_player_2_player_name
         description: >-
           String name of one of the players with a forced fumble.
         type: string
         examples: [E.Prysock, J.Chase, M.Alie-Cox, Q.Lake, S.Fehoko]
-        todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: solo_tackle_1_team
         description: >-
           Team of one of the players with a solo tackle.
@@ -1781,25 +1744,16 @@ tables:
           - 00-0039911
           - 00-0040013
           - 00-0040930
-        todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fumbled_2_player_name
         description: >-
           String name of one of the second player who fumbled on the play.
         type: string
         examples: [B.Irving, C.Brown, C.Robinson, R.White, S.Mondon, W.Anderson]
-        todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fumbled_2_team
         description: >-
           Team of one of the second player with a fumble.
         type: string
         examples: [DAL, HOU, MIA, PHI, TB, WAS]
-        todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fumble_recovery_1_team
         description: >-
           Team of one of the players with a fumble recovery.
@@ -1827,9 +1781,6 @@ tables:
           Team of one of the players with a fumble recovery.
         type: string
         examples: [ARI, DAL, HOU, LA, MIA]
-        todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fumble_recovery_2_yards
         description: >-
           Yards gained by one of the players with a fumble recovery.
@@ -1842,17 +1793,11 @@ tables:
         type: string
         constraints: [foreign_key]
         examples: [00-0036159, 00-0039137, 00-0039343, 00-0039410, 00-0039577]
-        todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fumble_recovery_2_player_name
         description: >-
           String name of one of the players with a fumble recovery.
         type: string
         examples: [B.Young, J.Uche, K.Lassiter, K.Slovis, R.Flournoy]
-        todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: sack_player_id
         description: >-
           Unique identifier of the player who recorded a solo sack.
@@ -1932,11 +1877,11 @@ tables:
       - name: replay_or_challenge_result
         description: >-
           String indicating the result of the replay or challenge.
-        type: string
-        examples: [reversed, upheld]
-        todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "upheld"
+          - "reversed"
+          - "denied"
       - name: penalty_type
         description: >-
           String indicating the penalty type of the first penalty in the given
@@ -1978,9 +1923,6 @@ tables:
           String name for the player who scored a safety.
         type: string
         examples: [A.Singleton, D.Knight, M.Green, M.Sweat, W.Anderson, Z.Smith]
-        todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: safety_player_id
         description: >-
           Unique identifier for the player who scored a safety.
@@ -1993,9 +1935,6 @@ tables:
           - 00-0039108
           - 00-0040722
           - 00-0040738
-        todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: season
         description: >-
           4 digit number indicating to which season the game belongs to.
@@ -2041,22 +1980,20 @@ tables:
           Possible values: First down, Touchdown, Opp touchdown, Field goal,
           Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB
           kneel, End of half
-        type: string
-        examples:
-          - End of half
-          - Field goal
-          - First down
-          - Missed field goal
-          - Opp touchdown
-          - Punt
-          - QB kneel
-          - Safety
-          - Touchdown
-          - Turnover
-          - Turnover on downs
+        type: enum
+        values:
+          - "Punt"
+          - "First down"
+          - "Touchdown"
+          - "Turnover"
+          - "Field goal"
+          - "QB kneel"
+          - "Missed field goal"
+          - "Opp touchdown"
+          - "End of half"
+          - "Safety"
+          - "Turnover on downs"
         todo: |
-          - Only 11 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: order_sequence
@@ -2135,8 +2072,6 @@ tables:
         type: string
         examples: ["0"]
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: play_deleted
@@ -2198,20 +2133,18 @@ tables:
       - name: fixed_drive_result
         description: >-
           Manually created drive result.
-        type: string
-        examples:
-          - End of half
-          - Field goal
-          - Missed field goal
-          - Opp touchdown
-          - Punt
-          - Safety
-          - Touchdown
-          - Turnover
-          - Turnover on downs
+        type: enum
+        values:
+          - "Punt"
+          - "Touchdown"
+          - "Turnover"
+          - "Field goal"
+          - "Missed field goal"
+          - "Opp touchdown"
+          - "End of half"
+          - "Safety"
+          - "Turnover on downs"
         todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: drive_real_start_time
@@ -2286,9 +2219,6 @@ tables:
           - MUFFED_PUNT
           - ONSIDE_KICK
           - PUNT
-        todo: |
-          - Only 12 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: drive_end_transition
         description: >-
           String indicating how the offense lost the ball.
@@ -2348,11 +2278,11 @@ tables:
         description: >-
           Either 'Home' o 'Neutral' indicating if the home team played at home
           or at a neutral site.
-        type: string
-        examples: [Home, Neutral]
+        type: enum
+        values:
+          - "Home"
+          - "Neutral"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: result
@@ -2409,11 +2339,13 @@ tables:
           One of 'dome', 'outdoors', 'closed', 'open' indicating indicating the
           roof status of the stadium the game was played in. (Source:
           Pro-Football-Reference)
-        type: string
-        examples: [closed, dome, open, outdoors]
+        type: enum
+        values:
+          - "outdoors"
+          - "dome"
+          - "closed"
+          - "open"
         todo: |
-          - Only 4 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: surface
@@ -2423,8 +2355,7 @@ tables:
         type: string
         examples: ["", astroturf, fieldturf, grass, matrixturf, sportturf]
         todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+          - Has "grass " with a trailing space (since 2021) besides "grass".
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: temp
@@ -2775,9 +2706,6 @@ tables:
           Name suffix of player
         type: string
         examples: ["", II, III, IV, Jr, Jr., Sindre, Sr., Williams]
-        todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: esb_id
         description: >-
           ESB ID of player
@@ -2827,11 +2755,17 @@ tables:
       - name: position_group
         description: >-
           Postion group of player as listed by NFL
-        type: string
-        examples: [DB, DL, LB, OL, QB, RB, SPEC, TE, WR]
-        todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "QB"
+          - "RB"
+          - "WR"
+          - "TE"
+          - "OL"
+          - "DL"
+          - "LB"
+          - "DB"
+          - "SPEC"
       - name: position
         description: >-
           Position of player as listed by NFL
@@ -2926,11 +2860,27 @@ tables:
         description: >-
           Roster status: describes things like Active, Inactive, Injured
           Reserve, Practice Squad etc
-        type: string
-        examples: [ACT, CUT, DEV, EXE, INA, NWT, PUP, RES, RET, RSN, RSR, SUS]
-        todo: |
-          - Only 12 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          ACT: "On the active roster"
+          EXE: "On the comissioner's exempt list"
+          DEV: "On the practice squad"
+          CUT: "Cut from the team's roster"
+          E14: "On the roster as an exempt international player. See https://www.nfl.com/news/what-is-the-international-player-pathway for details"
+          INA: "Under contract but not on the active roster, inactive"
+          NWT: "Rarely used, tends to indicate a waived player"
+          PUP: "On the \"Physically Unable to Perform\" list"
+          RES: "On the reserve list"
+          RET: "On the retired from football list"
+          RFA: "Rarely used, tends to indicate a cut player who is a restricted free agent."
+          RSN: "Rarely used, tends to indicate a player is on the non-football injured reserve list"
+          RSR: "Rarely used, tends to indicate a player released from being on the injured reserve list"
+          SUS: "Player is suspended from the NFL"
+          TRC: "Player has been released from the practice squad"
+          TRD: "Player has been released from the practice squad"
+          TRL: "Rarely used and only for a brief period in the 1960s. Unable to determine what the status indicates."
+          TRT: "Player has been released from the practice squad"
+          UFA: "Player has been released and is an unrestricted free agent"
       - name: ngs_status
         description: >-
           Next Gen Stats variant of status
@@ -2957,9 +2907,6 @@ tables:
           Roster status as listed by PFF
         type: string
         examples: [A, APUP, DNR, I, IR, IRD, P, PINJ, PSUS, RNFI, RPUP, S]
-        todo: |
-          - Only 12 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: draft_year
         description: >-
           Year that player was drafted
@@ -3014,8 +2961,6 @@ tables:
         type: string
         examples: [DB, DL, K, LB, LS, OL, P, QB, RB, TE, WR]
         todo: |
-          - Only 11 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: depth_chart_position
@@ -3197,9 +3142,6 @@ tables:
           Primary position as reported by the NextGen stats API.
         type: string
         examples: [EDGE, FLS, SLOT_CB, WR]
-        todo: |
-          - Only 4 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: week
         description: >-
           The most recent week of that season that a player appeared on the
@@ -3213,11 +3155,14 @@ tables:
         description: >-
           The most recent game type of that season that a player appeared on
           the roster.
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: status_description_abbr
@@ -3848,8 +3793,6 @@ tables:
         type: string
         examples: ["15", "16", "18", "21"]
         todo: |
-          - Only 4 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: pos_grp
@@ -3859,8 +3802,6 @@ tables:
         type: string
         examples: [3WR 1TE, Base 3-4 D, Base 4-3 D, Special Teams]
         todo: |
-          - Only 4 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: pos_id
@@ -4012,11 +3953,11 @@ tables:
       - name: side
         description: >-
           O for offense, D for defense, S for special teams
-        type: string
-        examples: [D, O, S]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "O"
+          - "D"
+          - "S"
       - name: college
         description: >-
           College attended in final year
@@ -4179,11 +4120,11 @@ tables:
         description: >-
           Regular or Playoffs indicating if the QBR belongs to the regular
           season or the playoffs.
-        type: string
-        examples: [Playoffs, Regular]
+        type: enum
+        values:
+          - "Regular"
+          - "Playoffs"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: game_week
@@ -4194,8 +4135,6 @@ tables:
         type: string
         examples: [Season Total]
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: team_abb
@@ -4674,11 +4613,18 @@ tables:
           A two letter identifier combining the ranking type (b = bestball; d =
           dynasty; r = redraft) and position type (o = overall; p = positional;
           sf = superflex; rk = rookie)
-        type: string
-        examples: [do, dp, drk, dsf, ro, rp, wo, wp, wsf]
+        type: enum
+        values:
+          - "dp"
+          - "do"
+          - "dsf"
+          - "drk"
+          - "rp"
+          - "ro"
+          - "wp"
+          - "wo"
+          - "wsf"
         todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: player
@@ -4705,11 +4651,18 @@ tables:
       - name: pos
         description: >-
           Position as tracked by FP
-        type: string
-        examples: [DB, DL, DST, K, LB, QB, RB, TE, WR]
+        type: enum
+        values:
+          - "QB"
+          - "RB"
+          - "WR"
+          - "TE"
+          - "K"
+          - "DST"
+          - "DL"
+          - "LB"
+          - "DB"
         todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: team
@@ -4870,8 +4823,6 @@ tables:
         type: string
         examples: ["2026"]
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: posteam
@@ -4922,9 +4873,6 @@ tables:
           Primary position as reported by NFL.com
         type: string
         examples: [DB, DL, OL, P, QB, RB, TE, WR]
-        todo: |
-          - Only 8 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: pass_attempt
         description: >-
           Binary indicator for if the play was a pass attempt (includes sacks).
@@ -6411,8 +6359,7 @@ tables:
         type: string
         examples: ["0", L, M, R]
         todo: |
-          - Only 4 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+          - Since 2023 some rows are "0" instead of R/L/M. Missing value?
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: qb_location
@@ -6422,8 +6369,8 @@ tables:
         type: string
         examples: ["0", P, S, U]
         todo: |
-          - Only 4 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+          - Values with a leading space (" S") and "0" since 2023. Clean up
+            upstream?
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: n_offense_backfield
@@ -6517,8 +6464,8 @@ tables:
         type: string
         examples: ["0", "1", "2", CHK, DES, SD]
         todo: |
-          - Only 6 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+          - Values with a leading space (" CHK") and "0" since 2023. Clean up
+            upstream?
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: is_catchable_ball
@@ -6613,20 +6560,23 @@ tables:
         description: >-
           REG or POST indicating if the timeframe belongs to regular or post
           season.
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: game_type
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
         todo: |
           - Add a `description`.
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: team
@@ -6701,11 +6651,13 @@ tables:
       - name: report_status
         description: >-
           Player's status for game on official injury report
-        type: string
-        examples: [Doubtful, Out, Questionable]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "Out"
+          - "Doubtful"
+          - "Questionable"
+          - "Probable"
+          - "Note"
       - name: practice_primary_injury
         description: >-
           Primary injury listed on practice injury report
@@ -6729,9 +6681,6 @@ tables:
           - Did Not Participate In Practice
           - Full Participation in Practice
           - Limited Participation in Practice
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
 
   - name: ngs_passing
     source:
@@ -6754,11 +6703,11 @@ tables:
       - name: season_type
         description: >-
           Either REG or POST
-        type: string
-        examples: [POST, REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
@@ -6788,11 +6737,10 @@ tables:
       - name: player_position
         description: >-
           Position of the player accordinng to NGS
-        type: string
-        examples: [QB]
+        type: enum
+        values:
+          - "QB"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: team_abbr
@@ -7015,11 +6963,11 @@ tables:
       - name: season_type
         description: >-
           Either REG or POST
-        type: string
-        examples: [POST, REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
@@ -7049,11 +6997,11 @@ tables:
       - name: player_position
         description: >-
           Position of the player accordinng to NGS
-        type: string
-        examples: [TE, WR]
+        type: enum
+        values:
+          - "WR"
+          - "TE"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: team_abbr
@@ -7214,11 +7162,11 @@ tables:
       - name: season_type
         description: >-
           Either REG or POST
-        type: string
-        examples: [POST, REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
@@ -7248,11 +7196,12 @@ tables:
       - name: player_position
         description: >-
           Position of the player accordinng to NGS
-        type: string
-        examples: [FB, HB, RB]
+        type: enum
+        values:
+          - "RB"
+          - "FB"
+          - "HB"
         todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: team_abbr
@@ -7445,8 +7394,6 @@ tables:
           - Umpire
           - Video Operator
         todo: |
-          - Only 10 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: jersey_number
@@ -7479,11 +7426,11 @@ tables:
       - name: season_type
         description: >-
           REG for regular season games, POST for playoff games.
-        type: string
-        examples: [POST, REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
@@ -7550,9 +7497,6 @@ tables:
           Formation the offense lines up in to snap the ball.
         type: string
         examples: [PISTOL, SHOTGUN, UNDER CENTER]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: offense_personnel
         description: >-
           The positions of the offensive personnel lined up on the field for a
@@ -7596,11 +7540,16 @@ tables:
           A list of every player on the field for the play, by gsis_id
         type: string
         examples:
-          - 00-0032395;00-0032580;00-0036287;00-0039898;00-0034163;00-0031551;00-…
-          - 00-0035526;00-0033055;00-0036504;00-0039167;00-0027969;00-0040678;00-…
-          - 00-0036623;00-0039465;00-0040008;00-0040251;00-0031364;00-0032052;00-…
-          - 00-0037336;00-0039348;00-0036937;00-0039821;00-0039620;00-0039764;00-…
-          - 00-0040020;00-0033697;00-0034780;00-0035944;00-0038703;00-0036421;00-…
+          - 00-0032395;00-0032580;00-0036287;00-0039898;00-0034163;00-0031551;00
+            -…
+          - 00-0035526;00-0033055;00-0036504;00-0039167;00-0027969;00-0040678;00
+            -…
+          - 00-0036623;00-0039465;00-0040008;00-0040251;00-0031364;00-0032052;00
+            -…
+          - 00-0037336;00-0039348;00-0036937;00-0039821;00-0039620;00-0039764;00
+            -…
+          - 00-0040020;00-0033697;00-0034780;00-0035944;00-0038703;00-0036421;00
+            -…
         todo: |
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
@@ -7610,11 +7559,16 @@ tables:
           gsis_id
         type: string
         examples:
-          - 00-0032383;00-0036347;00-0036483;00-0032950;00-0038440;00-0034989;00-…
-          - 00-0035633;00-0036302;00-0037205;00-0036813;00-0037316;00-0037596;00-…
-          - 00-0036623;00-0037207;00-0039844;00-0033873;00-0033923;00-0036557;00-…
-          - 00-0038609;00-0031426;00-0036953;00-0040668;00-0040162;00-0033889;00-…
-          - 00-0040744;00-0039031;00-0040357;00-0036870;00-0039178;00-0037527;00-…
+          - 00-0032383;00-0036347;00-0036483;00-0032950;00-0038440;00-0034989;00
+            -…
+          - 00-0035633;00-0036302;00-0037205;00-0036813;00-0037316;00-0037596;00
+            -…
+          - 00-0036623;00-0037207;00-0039844;00-0033873;00-0033923;00-0036557;00
+            -…
+          - 00-0038609;00-0031426;00-0036953;00-0040668;00-0040162;00-0033889;00
+            -…
+          - 00-0040744;00-0039031;00-0040357;00-0036870;00-0039178;00-0037527;00
+            -…
         todo: |
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
@@ -7624,11 +7578,16 @@ tables:
           gsis_id
         type: string
         examples:
-          - 00-0030062;00-0033883;00-0039167;00-0036843;00-0027969;00-0034251;00-…
-          - 00-0034778;00-0037253;00-0039148;00-0036981;00-0036916;00-0036302;00-…
-          - 00-0036625;00-0039366;00-0034371;00-0036181;00-0040144;00-0040221;00-…
-          - 00-0037242;00-0037275;00-0040251;00-0037310;00-0040725;00-0033120;00-…
-          - 00-0040751;00-0040195;00-0038623;00-0039854;00-0039864;00-0040230;00-…
+          - 00-0030062;00-0033883;00-0039167;00-0036843;00-0027969;00-0034251;00
+            -…
+          - 00-0034778;00-0037253;00-0039148;00-0036981;00-0036916;00-0036302;00
+            -…
+          - 00-0036625;00-0039366;00-0034371;00-0036181;00-0040144;00-0040221;00
+            -…
+          - 00-0037242;00-0037275;00-0040251;00-0037310;00-0040725;00-0033120;00
+            -…
+          - 00-0040751;00-0040195;00-0038623;00-0039854;00-0039864;00-0040230;00
+            -…
         todo: |
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
@@ -7682,9 +7641,6 @@ tables:
           on a play
         type: string
         examples: ["", MAN_COVERAGE, ZONE_COVERAGE]
-        todo: |
-          - Only 3 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: defense_coverage_type
         description: >-
           A string indicating what type of cover the defense was in on a play.
@@ -7703,20 +7659,21 @@ tables:
           - COVER_4
           - COVER_6
           - COVER_9
-        todo: |
-          - Only 10 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: offense_names
         description: >-
           A string listing all of the names of offensive players in the order
           of their gsis_ids in offense_players.
         type: string
         examples:
-          - Aaron Brewer;Alec Ingold;Cole Strange;Jonah Savaiinaea;Tua Tagovailoa…
+          - Aaron Brewer;Alec Ingold;Cole Strange;Jonah Savaiinaea;Tua
+            Tagovailoa…
           - "Connor McGovern;David Edwards;O'Cyrus Torrence;Josh Allen;Ty Johnson;…"
-          - Graham Glasgow;Kayode Awosika;Tate Ratledge;Jared Goff;Jahmyr Gibbs;T…
-          - Luke Wattenberg;Adam Prentice;Quinn Meinerz;Bo Nix;J.K. Dobbins;Garet…
-          - Zach Frazier;Spencer Anderson;Mason McCormick;Aaron Rodgers;Kenneth G…
+          - Graham Glasgow;Kayode Awosika;Tate Ratledge;Jared Goff;Jahmyr
+            Gibbs;T…
+          - Luke Wattenberg;Adam Prentice;Quinn Meinerz;Bo Nix;J.K.
+            Dobbins;Garet…
+          - Zach Frazier;Spencer Anderson;Mason McCormick;Aaron Rodgers;Kenneth
+            G…
         todo: |
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
@@ -7726,11 +7683,14 @@ tables:
           of their gsis_ids in defense_players.
         type: string
         examples:
-          - A.J. Terrell;Keith Taylor;Billy Bowman Jr.;David Onyemata;Ruke Orhorh…
+          - A.J. Terrell;Keith Taylor;Billy Bowman Jr.;David Onyemata;Ruke
+            Orhorh…
           - "D'Angelo Ross;Sam Webb;Myles Harden;Myles Garrett;Alex Wright;Shelby …"
-          - Jonathan Jones;Jalyn Holmes;Jacob Martin;Eddie Goldman;Daron Payne;Ja…
+          - Jonathan Jones;Jalyn Holmes;Jacob Martin;Eddie Goldman;Daron
+            Payne;Ja…
           - "Pat Surtain II;Ja'Quan McMillian;Riley Moss;D.J. Jones;Malcolm Roach;…"
-          - Zyon McCollum;Benjamin Morrison;Logan Hall;Elijah Simmons;Antoine Win…
+          - Zyon McCollum;Benjamin Morrison;Logan Hall;Elijah Simmons;Antoine
+            Win…
         todo: |
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
@@ -8087,11 +8047,17 @@ tables:
       - name: position_group
         description: >-
           Position group of player as listed by NFL
-        type: string
-        examples: [DB, DL, LB, OL, QB, RB, SPEC, TE, WR]
-        todo: |
-          - Only 9 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+        type: enum
+        values:
+          - "QB"
+          - "RB"
+          - "WR"
+          - "TE"
+          - "OL"
+          - "DL"
+          - "LB"
+          - "DB"
+          - "SPEC"
       - name: headshot_url
         description: >-
           Player's nfl.com headshot URL
@@ -8121,11 +8087,11 @@ tables:
       - name: season_type
         description: >-
           `REG` for regular season, `POST` for postseason
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: game_id
@@ -9035,9 +9001,6 @@ tables:
           - "54"
           - "59"
           - "62"
-        todo: |
-          - Only 11 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fg_made_distance
         description: >-
           Total distance on field goals made
@@ -9291,11 +9254,11 @@ tables:
       - name: season_type
         description: >-
           `REG` for regular season, `POST` for postseason
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "POST"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: game_id
@@ -10179,9 +10142,6 @@ tables:
           - "54"
           - "59"
           - "62"
-        todo: |
-          - Only 11 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
       - name: fg_made_distance
         description: >-
           Total distance on field goals made
@@ -10416,11 +10376,14 @@ tables:
       - name: game_type
         description: >-
           What type of game? One of REG, WC, DIV, CON, SB
-        type: string
-        examples: [CON, DIV, REG, SB, WC]
+        type: enum
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
         todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
@@ -10445,18 +10408,16 @@ tables:
       - name: weekday
         description: >-
           The day of the week on which the game occcured.
-        type: string
-        examples:
-          - Friday
-          - Monday
-          - Saturday
-          - Sunday
-          - Thursday
-          - Tuesday
-          - Wednesday
+        type: enum
+        values:
+          - "Monday"
+          - "Tuesday"
+          - "Wednesday"
+          - "Thursday"
+          - "Friday"
+          - "Saturday"
+          - "Sunday"
         todo: |
-          - Only 7 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: gametime
@@ -10504,11 +10465,11 @@ tables:
           Neutral if the game is being played at a neutral location. This still
           shows as Home for games between the Giants and Jets even though they
           share the same home stadium.
-        type: string
-        examples: [Home, Neutral]
+        type: enum
+        values:
+          - "Home"
+          - "Neutral"
         todo: |
-          - Only 2 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: result
@@ -10688,8 +10649,9 @@ tables:
         type: string
         examples: ["", closed, dome, open, outdoors]
         todo: |
-          - Only 5 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+          - Empty string for upcoming games in stadiums with a retractable roof
+            (open or closed is decided on game day). Should be NA; then this can
+            be an enum (outdoors, dome, closed, open).
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: surface
@@ -10708,8 +10670,7 @@ tables:
           - matrixturf
           - sportturf
         todo: |
-          - Only 10 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
+          - Has "grass " with a trailing space besides "grass".
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: temp
@@ -10857,11 +10818,14 @@ tables:
       - name: game_type
         description: >-
           Type of game (regular or postseason)
-        type: string
-        examples: [REG]
+        type: enum
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
         todo: |
-          - Only 1 distinct values. Is this an enum? If so change `string` to
-            `enum` and `examples` to `values`.
           - Specify `constraints`. Some options suggested by the data:
             - constraints: [required] # all values present
       - name: week
