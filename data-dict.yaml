@@ -3334,9 +3334,6 @@ tables:
       Depth charts of every NFL team, 2001 onwards.
     source:
       parquet: data/depth_charts.parquet
-    todo: |
-      - No key: dt + team + gsis_id + pos_abb is unique, but 882,465 rows have
-        no gsis_id.
     columns:
       - name: dt
         description: >-
@@ -3344,6 +3341,7 @@ tables:
           record was loaded. Can be used to assign the data set to a specific
           point in time during the season.
         type: string
+        constraints: [primary_key]
         examples:
           - "2026-03-22T06:38:42Z"
           - "2026-06-22T12:45:32Z"
@@ -3354,6 +3352,7 @@ tables:
         description: >-
           Team that depth chart belongs to
         type: string
+        constraints: [primary_key]
         examples: [ARI, DAL, LA, NYG, WAS]
       - name: player_name
         description: >-
@@ -3380,6 +3379,7 @@ tables:
         description: >-
           Player position group identifier
         type: string
+        constraints: [primary_key]
         examples: ["15", "16", "18", "21"]
       - name: pos_grp
         description: >-
@@ -3411,11 +3411,13 @@ tables:
         description: >-
           A number assigned to each position in a formation
         type: number(id)
+        constraints: [primary_key]
         examples: [1, 4, 7, 9, 12]
       - name: pos_rank
         description: >-
           Player's rank on depth chart grouped by pos_slot
         type: number(ordinal)
+        constraints: [primary_key]
         range: [1, 16]
 
   - name: draft_picks
@@ -8991,43 +8993,47 @@ relationships:
     cardinality: many-to-one
   - join: combine.pfr_id = players.pfr_id
     cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
       - 242 pfr_ids aren't in players, e.g. BabeBi00, TaylCh04 (prospects who
         never played?)
   - join: draft_picks.pfr_player_id = players.pfr_id
     cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
       - 79 pfr_player_ids aren't in players, e.g. PankIr20, HeatJo20.
   - join: ff_playerids.pfr_id = players.pfr_id
     cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
       - 24 pfr_ids aren't in players, e.g. McDoCo00, HarrDe11.
   - join: pfr_passing.pfr_id = players.pfr_id
     cardinality: many-to-one
-    todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
   - join: rosters.pfr_id = players.pfr_id
     cardinality: many-to-one
-    todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
   - join: snap_counts.pfr_player_id = players.pfr_id
     cardinality: many-to-one
-    todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
   - join: trades.pfr_id = players.pfr_id
     cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
-      - Not checked by validate-data: a `foreign_key` must reference the
-        `primary_key` (players.gsis_id), and pfr_id is only `unique`.
       - 17 pfr_ids aren't in players, e.g. StinJo20, GWa20.
   - join: pbp.game_id = schedules.game_id
     cardinality: many-to-one
@@ -9045,3 +9051,13 @@ relationships:
     cardinality: many-to-one
   - join: team_stats.game_id = schedules.game_id
     cardinality: many-to-one
+  - join: participation.nflverse_game_id = pbp.game_id AND participation.play_id = pbp.play_id
+    cardinality: one-to-one
+    description: >-
+      One row per play on both sides; participation starts in 2016, pbp in 1999.
+  - join: ftn_charting.nflverse_game_id = pbp.game_id AND ftn_charting.nflverse_play_id = pbp.play_id
+    cardinality: many-to-one
+    description: >-
+      One row per play on both sides (ftn_charting starts in 2022). Declared
+      many-to-one because data-dict can't mark the pair `nflverse_game_id` +
+      `nflverse_play_id` as unique; ftn_charting's key is `ftn_play_id`.
