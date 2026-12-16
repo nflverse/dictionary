@@ -7,7 +7,8 @@ One data dictionary for every nflverse dataset, written in
 **Status:** all 24 tables are drafted, have nflreadr's column descriptions
 and validate against the current data. Keys and relationships exist for
 player IDs (to `players.gsis_id`) and game IDs (to `schedules.game_id`). The
-remaining work is in the `todo`s.
+remaining work is in the `todo`s. `validate-data` fails on two of them: GSIS
+IDs in contracts (467) and ff_playerids (3) that players doesn't have.
 
 ## Working on the dictionary
 

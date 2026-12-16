@@ -4695,6 +4695,7 @@ tables:
         description: >-
           Player's NFL GSIS ID, used to join to other nflverse data
         type: string
+        constraints: [foreign_key]
         examples: [00-0020873, 00-0030857, 00-0034080, 00-0036614, 00-0041337]
       - name: height
         description: >-
@@ -4964,6 +4965,7 @@ tables:
         description: >-
           Game Stats and Info Service ID: the primary ID for play-by-play data
         type: string
+        constraints: [foreign_key]
         examples: [00-0027557, 00-0036374, 00-0039333, 00-0040420, 00-0041583]
       - name: pos_grp_id
         description: >-
@@ -5091,6 +5093,7 @@ tables:
         description: >-
           ID for joining with nflverse data
         type: string
+        constraints: [foreign_key]
         examples: [00-0000472, 00-0017241, 00-0029895, 00-0036374, THO739564]
       - name: pfr_player_id
         description: >-
@@ -5444,6 +5447,7 @@ tables:
           load_players()). Missing if the nflverse players data has no ESPN ID
           for the player.
         type: string
+        constraints: [foreign_key]
         examples: [00-0003292, 00-0026195, 00-0032144, 00-0035577, 00-0040730]
       - name: name_short
         description: >-
@@ -5681,6 +5685,7 @@ tables:
           NFL Game Stats and Information Services - usually starts with 00- and
           is followed by a series of integers.
         type: string
+        constraints: [foreign_key]
         examples: [00-0003292, 00-0029366, 00-0033595, 00-0035985, 00-0041133]
       - name: pff_id
         description: >-
@@ -6210,6 +6215,7 @@ tables:
         description: >-
           Player ID (aka GSIS ID) as defined by nflreadr::load_rosters
         type: string
+        constraints: [foreign_key]
         examples: [00-0027973, 00-0036275, 00-0038685, 00-0040126, 00-0041489]
       - name: full_name
         description: >-
@@ -8492,10 +8498,8 @@ tables:
         description: >-
           Game Stats and Info Service ID: the primary ID for play-by-play data.
         type: string
+        constraints: [foreign_key]
         examples: [00-0029607, 00-0035409, 00-0037527, 00-0039794, 00-0041563]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: position
         description: >-
           Position of injured player
@@ -8925,10 +8929,8 @@ tables:
         description: >-
           Unique identifier of the player
         type: string
+        constraints: [foreign_key]
         examples: [00-0019596, 00-0030524, 00-0034577, 00-0036945, 00-0041562]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_first_name
         description: >-
           Player's first name
@@ -9208,10 +9210,8 @@ tables:
         description: >-
           Unique identifier of the player
         type: string
+        constraints: [foreign_key]
         examples: [00-0022044, 00-0032120, 00-0034386, 00-0036963, 00-0041489]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_first_name
         description: >-
           Player's first name
@@ -9427,10 +9427,8 @@ tables:
         description: >-
           Unique identifier of the player
         type: string
+        constraints: [foreign_key]
         examples: [00-0023564, 00-0032104, 00-0035567, 00-0037228, 00-0041052]
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_first_name
         description: >-
           Player's first name
@@ -10322,6 +10320,7 @@ tables:
           Player's gsis_id. Use this to join to other sources, e.g.
           load_players().
         type: string
+        constraints: [foreign_key]
         examples: [00-0027973, 00-0035700, 00-0037666, 00-0039910, 00-0041556]
       - name: player_name
         description: >-
@@ -13880,11 +13879,13 @@ tables:
         description: >-
           GSIS Player ID for away team starting quarterback.
         type: string
+        constraints: [foreign_key]
         examples: [00-0000865, 00-0018333, 00-0027131, 00-0033119, 00-0041562]
       - name: home_qb_id
         description: >-
           GSIS Player ID for home team starting quarterback.
         type: string
+        constraints: [foreign_key]
         examples: [00-0000104, 00-0015082, 00-0027131, 00-0033106, 00-0041562]
       - name: away_qb_name
         description: >-
@@ -14348,6 +14349,38 @@ relationships:
   - join: pbp.fantasy_id = players.gsis_id
     cardinality: many-to-one
   - join: rosters.gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: contracts.gsis_id = players.gsis_id
+    cardinality: many-to-one
+    todo: |
+      - 467 gsis_ids (513 rows, 2026 data) aren't in players, e.g. 00-0031086
+        (Tajh Boyd), 00-0040280 (Ethan Garbers). Add them to players?
+  - join: depth_charts.gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: draft_picks.gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: espn_qbr.gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: ff_opportunity.player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: ff_playerids.gsis_id = players.gsis_id
+    cardinality: many-to-one
+    todo: |
+      - 3 gsis_ids aren't in players: 00-0036470 (Micah Simon), 00-0035546
+        (LJ Scott), 00-0035387 (Nico Evans). Add them to players?
+  - join: injuries.gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: ngs_passing.player_gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: ngs_receiving.player_gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: ngs_rushing.player_gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: player_stats.player_id = players.gsis_id
+    cardinality: many-to-one
+  - join: schedules.away_qb_id = players.gsis_id
+    cardinality: many-to-one
+  - join: schedules.home_qb_id = players.gsis_id
     cardinality: many-to-one
   - join: pbp.game_id = schedules.game_id
     cardinality: many-to-one
