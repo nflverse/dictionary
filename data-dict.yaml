@@ -10,10 +10,12 @@ description: >-
 tables:
   - name: pbp
     description: >-
-      One row per play (`game_id` + `play_id`), 1999 onwards. Built by nflfastR
+      One row per play (`game_id` + `play_id`), 2001 onwards. Built by nflfastR
       from the NFL's play-by-play feed, including nflfastR's model outputs
       (expected points, win probability, completion probability, expected yards
-      after catch, expected dropback).
+      after catch, expected dropback). The 1999 and 2000 seasons are still
+      published but not covered here: nflfastR no longer supports them, and they
+      have known bugs that won't be fixed.
     source:
       parquet: data/pbp.parquet
     columns:
@@ -453,7 +455,7 @@ tables:
           Predicted probability of the defteam scoring a safety next. 'Next' in
           this context means the next score in the same game half.
         type: number(quantity)
-        range: [0, 0.373]
+        range: [0, 0.263]
       - name: opp_td_prob
         description: >-
           Predicted probability of the defteam scoring a TD next. 'Next' in
@@ -471,7 +473,7 @@ tables:
           Predicted probability of the posteam scoring a safety next. 'Next' in
           this context means the next score in the same game half.
         type: number(quantity)
-        range: [0, 0.065]
+        range: [0, 0.037]
       - name: td_prob
         description: >-
           Predicted probability of the posteam scoring a TD next. 'Next' in
@@ -495,13 +497,13 @@ tables:
           with respect to the possession team for the given play.
         type: number(quantity)
         units: points
-        range: [-3.804, 6.33]
+        range: [-3.616, 6.222]
       - name: epa
         description: >-
           Expected points added (EPA) by the posteam for the given play.
         type: number(quantity)
         units: points
-        range: [-12.866, 9.13]
+        range: [-12.149, 8.349]
       - name: total_home_epa
         description: >-
           Cumulative total EPA for the home team in the game so far.
@@ -513,7 +515,7 @@ tables:
           Cumulative total EPA for the away team in the game so far.
         type: number(quantity)
         units: points
-        range: [-60.563, 73.002]
+        range: [-60.563, 55.801]
       - name: total_home_rush_epa
         description: >-
           Cumulative total rushing EPA for the home team in the game so far.
@@ -531,13 +533,13 @@ tables:
           Cumulative total passing EPA for the home team in the game so far.
         type: number(quantity)
         units: points
-        range: [-52.005, 50.414]
+        range: [-52.005, 45.565]
       - name: total_away_pass_epa
         description: >-
           Cumulative total passing EPA for the away team in the game so far.
         type: number(quantity)
         units: points
-        range: [-50.414, 52.005]
+        range: [-45.565, 52.005]
       - name: air_epa
         description: >-
           EPA from the air yards alone. For completions this represents the
@@ -626,12 +628,12 @@ tables:
           Estimated win probabiity for the posteam given the current situation
           at the start of the given play.
         type: number(quantity)
-        range: [0, 1.0]
+        range: [0.0, 1.0]
       - name: def_wp
         description: >-
           Estimated win probability for the defteam.
         type: number(quantity)
-        range: [0.0, 1]
+        range: [0.0, 1.0]
       - name: home_wp
         description: >-
           Estimated win probability for the home team.
@@ -646,17 +648,17 @@ tables:
         description: >-
           Win probability added (WPA) for the posteam.
         type: number(quantity)
-        range: [-0.999, 1.0]
+        range: [-0.773, 0.911]
       - name: vegas_wpa
         description: >-
           Win probability added (WPA) for the posteam: spread_adjusted model.
         type: number(quantity)
-        range: [-1.0, 1.0]
+        range: [-0.932, 0.998]
       - name: vegas_home_wpa
         description: >-
           Win probability added (WPA) for the home team: spread_adjusted model.
         type: number(quantity)
-        range: [-1.0, 1.0]
+        range: [-0.985, 0.998]
       - name: home_wp_post
         description: >-
           Estimated win probability for the home team at the end of the play.
@@ -666,7 +668,7 @@ tables:
         description: >-
           Estimated win probability for the away team at the end of the play.
         type: number(quantity)
-        range: [-0.999, 1.998]
+        range: [0, 1]
       - name: vegas_wp
         description: >-
           Estimated win probabiity for the posteam given the current situation
@@ -683,12 +685,12 @@ tables:
         description: >-
           Cumulative total rushing WPA for the home team in the game so far.
         type: number(quantity)
-        range: [-1.074, 1.07]
+        range: [-1.074, 1.055]
       - name: total_away_rush_wpa
         description: >-
           Cumulative total rushing WPA for the away team in the game so far.
         type: number(quantity)
-        range: [-1.07, 1.074]
+        range: [-1.055, 1.074]
       - name: total_home_pass_wpa
         description: >-
           Cumulative total passing WPA for the home team in the game so far.
@@ -1591,7 +1593,7 @@ tables:
           Yards gained by one of the players with a fumble recovery.
         type: number(quantity)
         units: yards
-        range: [-100, 104]
+        range: [-100, 102]
       - name: fumble_recovery_1_player_id
         description: >-
           Unique identifier of one of the players with a fumble recovery.
@@ -1764,7 +1766,7 @@ tables:
           4 digit number indicating to which season the game belongs to.
         type: number(ordinal)
         constraints: [required]
-        range: [1999, 2026]
+        range: [2001, 2026]
       - name: cp
         description: >-
           Numeric value indicating the probability for a complete pass based on
@@ -2118,7 +2120,7 @@ tables:
           'open'.(Source: Pro-Football-Reference)
         type: number(quantity)
         units: degrees Fahrenheit
-        range: [-6, 109]
+        range: [-6, 104]
       - name: wind
         description: >-
           The speed of the wind in miles/hour only for 'roof' = 'outdoors' or
@@ -2316,7 +2318,7 @@ tables:
           yards on plays with fumbles.
         type: number(quantity)
         units: points
-        range: [-12.866, 9.13]
+        range: [-12.149, 8.349]
       - name: xyac_epa
         description: >-
           Expected value of EPA gained after the catch, starting from where the
@@ -6624,8 +6626,10 @@ tables:
 
   - name: player_stats
     description: >-
-      Weekly player stats, one row per player and game, 1999 onwards. Computed
-      by nflfastR's `calculate_stats()` from the NFL's play-level stats.
+      Weekly player stats, one row per player and game, 2001 onwards. Computed
+      by nflfastR's `calculate_stats()` from the NFL's play-level stats. The
+      1999 and 2000 seasons are still published but not covered here: nflfastR
+      no longer supports them, and they have known bugs that won't be fixed.
     source:
       parquet: data/player_stats.parquet
     todo: |
@@ -6687,7 +6691,7 @@ tables:
           Official NFL season
         type: number(ordinal)
         constraints: [required]
-        range: [1999, 2026]
+        range: [2001, 2026]
       - name: week
         description: >-
           Game week number
@@ -6733,7 +6737,7 @@ tables:
         description: >-
           The number of pass attempts as defined by the NFL.
         type: number(quantity)
-        range: [0, 69]
+        range: [0, 68]
       - name: passing_yards
         description: >-
           Yards gained on pass plays.
@@ -6776,7 +6780,7 @@ tables:
           Passing air yards (includes incomplete passes).
         type: number(quantity)
         units: yards
-        range: [-29, 770]
+        range: [-18, 770]
       - name: passing_yards_after_catch
         description: >-
           Yards after the catch gained on plays in which player was the passer
@@ -6784,7 +6788,7 @@ tables:
           sources).
         type: number(quantity)
         units: yards
-        range: [-38, 504]
+        range: [-38, 499]
       - name: passing_first_downs
         description: >-
           First downs on pass attempts.
@@ -6798,7 +6802,7 @@ tables:
           makes EPA work more like passing yards on plays with fumbles.
         type: number(quantity)
         units: points
-        range: [-36.815, 36.29]
+        range: [-33.348, 36.29]
       - name: passing_cpoe
         description: >-
           Completion percentage over expected for this player.
@@ -6814,7 +6818,7 @@ tables:
           Passing (yards) Air (yards) Conversion Ratio - the number of passing
           yards per air yards thrown per game
         type: number(quantity)
-        range: [-0.286, 363]
+        range: [-0.286, 343]
       - name: passing_10
         description: >-
           The number of passes that gained 10 or more yards. Some define this as
@@ -6904,7 +6908,7 @@ tables:
           The number of runs that gained 20 or more yards. Some define this as
           an 'explosive' play.
         type: number(quantity)
-        range: [0, 7]
+        range: [0, 4]
       - name: rushing_40
         description: >-
           The number of runs that gained 40 or more yards. Some define this as
@@ -6964,7 +6968,7 @@ tables:
         description: >-
           Total number of first downs gained on receptions
         type: number(quantity)
-        range: [0, 16]
+        range: [0, 14]
       - name: receiving_epa
         description: >-
           Total EPA on plays where this receiver was targeted
@@ -6981,7 +6985,7 @@ tables:
           The number of receptions that gained 10 or more yards. Some define
           this as an 'explosive' play.
         type: number(quantity)
-        range: [0, 15]
+        range: [0, 11]
       - name: receiving_16
         description: >-
           The number of receptions that gained 16 or more yards. Some define
@@ -7032,7 +7036,7 @@ tables:
         description: >-
           Total number of solo tackles for this player
         type: number(quantity)
-        range: [0, 17]
+        range: [0, 16]
       - name: def_tackles_with_assist
         description: >-
           Number of tackles this player had with an assisted tackle
@@ -7159,7 +7163,7 @@ tables:
           Yardage on opponent fumble recoveries
         type: number(quantity)
         units: yards
-        range: [-100, 104]
+        range: [-100, 102]
       - name: fumble_recovery_tds
         description: >-
           Fumbles recovered and advanced for a touchdown
@@ -7492,18 +7496,20 @@ tables:
           Standard fantasy points.
         type: number(quantity)
         units: fantasy points
-        range: [-7.34, 55.4]
+        range: [-6.96, 55.4]
       - name: fantasy_points_ppr
         description: >-
           PPR fantasy points.
         type: number(quantity)
         units: fantasy points
-        range: [-7.34, 62.1]
+        range: [-6.96, 59.5]
 
   - name: team_stats
     description: >-
-      Weekly team stats, one row per team and game, 1999 onwards. Computed by
-      nflfastR's `calculate_stats()` from the NFL's play-level stats.
+      Weekly team stats, one row per team and game, 2001 onwards. Computed by
+      nflfastR's `calculate_stats()` from the NFL's play-level stats. The 1999
+      and 2000 seasons are still published but not covered here: nflfastR no
+      longer supports them, and they have known bugs that won't be fixed.
     source:
       parquet: data/team_stats.parquet
     todo: |
@@ -7514,7 +7520,7 @@ tables:
           Official NFL season
         type: number(ordinal)
         constraints: [required]
-        range: [1999, 2026]
+        range: [2001, 2026]
       - name: week
         description: >-
           Game week number
@@ -7560,7 +7566,7 @@ tables:
         description: >-
           The number of pass attempts as defined by the NFL.
         type: number(quantity)
-        range: [1, 70]
+        range: [3, 70]
       - name: passing_yards
         description: >-
           Yards gained on pass plays.
@@ -7603,7 +7609,7 @@ tables:
           Passing air yards (includes incomplete passes).
         type: number(quantity)
         units: yards
-        range: [-29, 795]
+        range: [-12, 795]
       - name: passing_yards_after_catch
         description: >-
           Yards after the catch gained on plays in which player was the passer
@@ -7611,7 +7617,7 @@ tables:
           sources).
         type: number(quantity)
         units: yards
-        range: [-38, 504]
+        range: [-38, 499]
       - name: passing_first_downs
         description: >-
           First downs on pass attempts.
@@ -7665,7 +7671,7 @@ tables:
           The number of official rush attempts (incl. scrambles and kneel
           downs). Rushes after a lateral reception don't count as carry.
         type: number(quantity)
-        range: [2, 60]
+        range: [5, 60]
       - name: rushing_yards
         description: >-
           Yards gained when rushing with the ball (incl. scrambles and kneel
@@ -7673,7 +7679,7 @@ tables:
           play that started with a rushing attempt.
         type: number(quantity)
         units: yards
-        range: [-18, 407]
+        range: [-18, 404]
       - name: rushing_tds
         description: >-
           The number of rushing touchdowns (incl. scrambles). Also includes
@@ -7690,7 +7696,7 @@ tables:
         description: >-
           The number of rushes with a lost fumble.
         type: number(quantity)
-        range: [0, 5]
+        range: [0, 3]
       - name: rushing_first_downs
         description: >-
           First downs on rush attempts (incl. scrambles).
@@ -7702,7 +7708,7 @@ tables:
           downs).
         type: number(quantity)
         units: points
-        range: [-28.191, 26.122]
+        range: [-19.696, 26.122]
       - name: rushing_2pt_conversions
         description: >-
           Two-point conversion rushes
@@ -7725,7 +7731,7 @@ tables:
           The number of runs that gained 20 or more yards. Some define this as
           an 'explosive' play.
         type: number(quantity)
-        range: [0, 8]
+        range: [0, 7]
       - name: rushing_40
         description: >-
           The number of runs that gained 40 or more yards. Some define this as
@@ -7742,7 +7748,7 @@ tables:
         description: >-
           The number of pass plays where the player was the targeted receiver.
         type: number(quantity)
-        range: [0, 69]
+        range: [0, 68]
       - name: receiving_yards
         description: >-
           Yards gained after a pass reception. Includes yards gained after
@@ -7772,7 +7778,7 @@ tables:
           Receiving air yards (incl. incomplete passes).
         type: number(quantity)
         units: yards
-        range: [-29, 795]
+        range: [-12, 795]
       - name: receiving_yards_after_catch
         description: >-
           Yards after the catch gained on plays in which player was receiver
@@ -7791,7 +7797,7 @@ tables:
           Total EPA on plays where this receiver was targeted
         type: number(quantity)
         units: points
-        range: [-26.696, 42.471]
+        range: [-25.984, 42.471]
       - name: receiving_2pt_conversions
         description: >-
           Two-point conversion receptions
@@ -7830,7 +7836,7 @@ tables:
         description: >-
           Total number of solo tackles for this team
         type: number(quantity)
-        range: [0, 75]
+        range: [13, 75]
       - name: def_tackles_with_assist
         description: >-
           Number of tackles this team had with an assisted tackle
@@ -7946,7 +7952,7 @@ tables:
           Yards gained/lost on own fumble recoveries
         type: number(quantity)
         units: yards
-        range: [-51, 64]
+        range: [-50, 64]
       - name: fumble_recovery_opp
         description: >-
           Number of the opponent's fumbles recovered
@@ -7973,7 +7979,7 @@ tables:
           Penalty yardage on penalties attributed to this team
         type: number(quantity)
         units: yards
-        range: [0, 212]
+        range: [0, 200]
       - name: timeouts
         description: >-
           Number of timeouts used by this team
@@ -8233,7 +8239,7 @@ tables:
           Longest punt kicked.
         type: number(quantity)
         units: yards
-        range: [13, 90]
+        range: [15, 90]
       - name: pt_yards
         description: >-
           Length of punts kicked.
@@ -9053,7 +9059,7 @@ relationships:
   - join: participation.nflverse_game_id = pbp.game_id AND participation.play_id = pbp.play_id
     cardinality: one-to-one
     description: >-
-      One row per play on both sides; participation starts in 2016, pbp in 1999.
+      One row per play on both sides; participation starts in 2016, pbp in 2001.
   - join: ftn_charting.nflverse_game_id = pbp.game_id AND ftn_charting.nflverse_play_id = pbp.play_id
     cardinality: many-to-one
     description: >-

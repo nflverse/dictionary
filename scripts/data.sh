@@ -22,7 +22,7 @@ duckdb="${DUCKDB:-duckdb}"
 # table | repo | release tag | file name ({season} marks files split by season)
 # | first season, if later than $min_season
 tables="
-pbp|nflverse/nflverse-data|pbp|play_by_play_{season}.parquet
+pbp|nflverse/nflverse-data|pbp|play_by_play_{season}.parquet|2001
 players|nflverse/nflverse-data|players|players.parquet
 rosters|nflverse/nflverse-data|rosters|roster_{season}.parquet
 combine|nflverse/nflverse-data|combine|combine.parquet
@@ -39,8 +39,8 @@ ngs_rushing|nflverse/nflverse-data|nextgen_stats|ngs_rushing.parquet
 officials|nflverse/nflverse-data|officials|officials.parquet
 participation|nflverse/nflverse-data|pbp_participation|pbp_participation_{season}.parquet
 pfr_passing|nflverse/nflverse-data|pfr_advstats|advstats_season_pass.parquet
-player_stats|nflverse/nflverse-data|stats_player|stats_player_week_{season}.parquet
-team_stats|nflverse/nflverse-data|stats_team|stats_team_week_{season}.parquet
+player_stats|nflverse/nflverse-data|stats_player|stats_player_week_{season}.parquet|2001
+team_stats|nflverse/nflverse-data|stats_team|stats_team_week_{season}.parquet|2001
 schedules|nflverse/nflverse-data|schedules|games.parquet
 snap_counts|nflverse/nflverse-data|snap_counts|snap_counts_{season}.parquet
 trades|nflverse/nflverse-data|trades|trades.parquet
@@ -90,7 +90,8 @@ done
 : > "$work/files.tsv"
 echo "$tables" | while IFS='|' read -r name repo tag file first; do
   [ -z "$name" ] && continue
-  # depth_charts changed its schema in 2025; the dictionary describes 2025 onwards
+  # depth_charts changed its schema in 2025, and nflfastR dropped 1999 and 2000
+  # (pbp, player_stats, team_stats); the dictionary describes the seasons after
   first="${first:-$min_season}"
   listing="$work/${repo//\//_}@$tag.tsv"
   if [[ "$file" == *"{season}"* ]]; then

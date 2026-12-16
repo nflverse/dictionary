@@ -18,7 +18,7 @@ Needs the data-dict CLI (`uv tool install data-dict-yaml==0.0.3`), the DuckDB
 CLI, `gh` (authenticated), `jq` and `curl`.
 
 ```sh
-scripts/data.sh                        # all seasons since 1999 -> data/<table>.parquet
+scripts/data.sh                        # all seasons since 1999* -> data/<table>.parquet
 scripts/data.sh --latest               # latest season only, for validation
 data-dict validate-spec data-dict.yaml # the YAML alone
 data-dict validate-data data-dict.yaml # names, types, values, keys vs. data/
@@ -36,8 +36,11 @@ profiles cover the whole dataset (`.github/workflows/site.yaml`, which caches
 `cache/` between runs). Validation uses `--latest`: the rules are checked on
 the current season.
 
-Exceptions: depth_charts starts in 2025 (earlier seasons have a different
-schema, which the dictionary doesn't describe). ff_playerids and ff_rankings
+Exceptions (*): pbp, player_stats and team_stats start in 2001. The 1999
+and 2000 seasons are still published, but nflfastR no longer supports them
+and their known bugs won't be fixed, so the dictionary doesn't cover them
+(the table descriptions say so). depth_charts starts in 2025 (earlier
+seasons have a different schema, which the dictionary doesn't describe). ff_playerids and ff_rankings
 are skipped until they are published as parquet (dynastyprocess only has
 .rds and .csv), so their sections have no profiles and `validate-data`
 reports their missing source (M05).
@@ -118,7 +121,7 @@ The scheduled schema check (below) catches a missed second one.
       enum candidates, constraints and the primary key, foreign keys and
       relationships (`draft` adds none), and checking the inferred types.
    5. Widen ranges that `draft` took from a single season (e.g. `season`
-      in pbp to `[1999, .inf]`), or older seasons read as out of range.
+      in pbp to `[2001, .inf]`), or older seasons read as out of range.
 2. **CI.** Run `data-dict validate-spec` on every PR, so a broken dictionary
    can't merge.
 3. **Publishing.** A workflow runs `data-dict render` on every push to
