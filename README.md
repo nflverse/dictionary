@@ -4,9 +4,9 @@ One data dictionary for every nflverse dataset, written in
 [data-dict.yaml](https://github.com/tidyverse/data-dict) and published at
 `nflverse.com/dictionary/`.
 
-**Status:** prototype. pbp, players and rosters are drafted, with column
-descriptions from nflreadr, keys and relationships, and validate against the
-current data. Their remaining `todo`s and the other 20 datasets are open.
+**Status:** all 24 tables are drafted, have nflreadr's column descriptions
+and validate against the current data. Keys and relationships exist for pbp,
+players and rosters only. The remaining work is in the `todo`s.
 
 ## Working on the dictionary
 
@@ -23,7 +23,7 @@ mkdir -p _site && data-dict render data-dict.yaml -o _site/index.html
 `data/` and `_site/` are git-ignored. Every open `todo` is reported as an
 S31 warning; that list is the remaining work.
 
-To add a dataset: add it to `scripts/download.sh` and `scripts/migrate.R`,
+To add a table: add it to `scripts/download.sh` and `scripts/migrate.R`,
 then `scripts/download.sh <dataset>`, `data-dict draft data/<dataset>.parquet
 -o data-dict.yaml` (appends a table, leaves the rest of the file alone) and
 `Rscript scripts/migrate.R`.
@@ -166,11 +166,27 @@ Some dictionaries document fields nested in list/struct columns as
 [`struct` fields](https://data-dict.tidyverse.org/spec.html#struct-fields), reached as
 `parent.child`.
 
-Files to migrate (23): combine, contracts, depth_charts, draft_picks,
-espn_qbr, ff_playerids, ff_rankings, ffopps, ftn_charting, injuries,
-nextgenstats, officials, participation, pbp, pfr_passing, player_stats
-(JSON), players, roster_status, rosters, schedules, snap_counts, team_stats
-(JSON), trades.
+The 23 current dictionaries became 24 tables. Each is drafted from the file
+nflreadr's default loader reads (`scripts/download.sh` lists the URLs):
+
+- `nextgenstats` covers three files, so it became `ngs_passing`,
+  `ngs_receiving` and `ngs_rushing`, each with the descriptions of its own
+  columns.
+- `roster_status` isn't a dataset: it labels the codes in rosters' `status`
+  column, which is now an `enum` with those labels.
+- `ffopps` is the table `ff_opportunity` (`ep_weekly`, from
+  ffverse/ffopportunity). `ff_playerids` and `ff_rankings` come from
+  dynastyprocess/data as `.rds`; the download script converts them to
+  parquet.
+- `player_stats` and `team_stats` are the weekly files of the `stats_player`
+  and `stats_team` releases, `espn_qbr` the season-level file, `pfr_passing`
+  the season-level PFR passing file, `schedules` `schedules/games.parquet`.
+- contracts' nested `season_history` and `contract_history` are
+  `list(struct)` columns with their fields described (`draft` can't profile
+  nested columns).
+
+Old descriptions for columns of files we don't draft from (e.g. espn_qbr's
+week-level or ff_opportunity's pbp columns) aren't used yet.
 
 Not migrated: legacy data isn't documented here. `playerstats` and
 `playerstats_def` describe the old player stats, replaced by `player_stats`

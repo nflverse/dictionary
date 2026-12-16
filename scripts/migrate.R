@@ -17,8 +17,31 @@
 datasets <- c(
   pbp = "dictionary_pbp.csv",
   players = "dictionary_players.csv",
-  rosters = "dictionary_rosters.csv"
+  rosters = "dictionary_rosters.csv",
+  combine = "dictionary_combine.csv",
+  contracts = "dictionary_contracts.csv",
+  depth_charts = "dictionary_depth_charts.csv",
+  draft_picks = "dictionary_draft_picks.csv",
+  espn_qbr = "dictionary_espn_qbr.csv",
+  ff_playerids = "dictionary_ff_playerids.csv",
+  ff_rankings = "dictionary_ff_rankings.csv",
+  ff_opportunity = "dictionary_ffopps.csv",
+  ftn_charting = "dictionary_ftn_charting.csv",
+  injuries = "dictionary_injuries.csv",
+  ngs_passing = "dictionary_nextgenstats.csv",
+  ngs_receiving = "dictionary_nextgenstats.csv",
+  ngs_rushing = "dictionary_nextgenstats.csv",
+  officials = "dictionary_officials.csv",
+  participation = "dictionary_participation.csv",
+  pfr_passing = "dictionary_pfr_passing.csv",
+  player_stats = "dictionary_player_stats.json",
+  team_stats = "dictionary_team_stats.json",
+  schedules = "dictionary_schedules.csv",
+  snap_counts = "dictionary_snap_counts.csv",
+  trades = "dictionary_trades.csv"
 )
+# dictionary_roster_status.csv isn't a dataset: it labels the codes in
+# rosters' `status` column, so it's an enum there.
 
 old_url <- "https://raw.githubusercontent.com/nflverse/nflreadr/main/data-raw/"
 dict_path <- "data-dict.yaml"
@@ -28,11 +51,15 @@ read_old <- function(file) {
   if (grepl("\\.json$", file)) {
     d <- jsonlite::fromJSON(url)
   } else {
-    d <- utils::read.csv(url, stringsAsFactors = FALSE, encoding = "UTF-8")
+    text <- readLines(url, encoding = "UTF-8", warn = FALSE)
+    # most files are comma separated, nextgenstats uses semicolons
+    sep <- if (grepl(";", text[1]) && !grepl(",", text[1])) ";" else ","
+    d <- utils::read.csv(text = text, sep = sep, stringsAsFactors = FALSE)
   }
   names(d) <- tolower(names(d))
+  names(d)[names(d) == "field_name"] <- "field"  # ftn_charting
   # nflreadr writes nested fields as parent$child; data-dict uses parent.child
-  stats::setNames(trimws(d$description), gsub("$", ".", d$field, fixed = TRUE))
+  stats::setNames(trimws(d$description), gsub("$", ".", trimws(d$field), fixed = TRUE))
 }
 
 # A folded block scalar needs no quoting, whatever the text contains.
