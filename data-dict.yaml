@@ -3011,14 +3011,13 @@ tables:
 
   - name: contracts
     description: >-
-      Player contracts from OverTheCap.com, current and historical.
+      Player contracts from OverTheCap.com, current and historical, with
+      several rows per player. The table has no unique key by design; player
+      IDs (`otc_id`, `gsis_id`) identify the player, not the row.
       `season_history` and `contract_history` hold each player's year-by-year
       cap numbers and contract list.
     source:
       parquet: data/contracts.parquet
-    todo: |
-      - No key: otc_id + year_signed + team repeats 15,156 times (one row per
-        contract version?).
     columns:
       - name: player
         description: >-
