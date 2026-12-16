@@ -23,7 +23,7 @@ tables:
         description: >-
           Ten digit identifier for NFL game.
         type: string
-        constraints: [primary_key]
+        constraints: [primary_key, foreign_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
@@ -6199,15 +6199,13 @@ tables:
         description: >-
           Ten digit identifier for NFL game.
         type: string
+        constraints: [foreign_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
           - 2026_08_LAC_LA
           - 2026_11_MIN_SF
           - 2026_14_TB_BAL
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: player_id
         description: >-
           Player ID (aka GSIS ID) as defined by nflreadr::load_rosters
@@ -8182,15 +8180,13 @@ tables:
           Game ID used by nflverse - built from season, week, home, and away
           teams
         type: string
+        constraints: [foreign_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
           - 2026_08_LAC_LA
           - 2026_11_MIN_SF
           - 2026_14_TB_BAL
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: season
         description: >-
           NFL season starting year. Data is currently available from 2022
@@ -9539,15 +9535,13 @@ tables:
           underscore, the home team. This is the primary identifier for a given
           game and is also used in various nflverse dataframes.
         type: string
+        constraints: [foreign_key]
         examples:
           - 2001_07_TEN_PIT
           - 2009_03_PIT_CIN
           - 2015_01_SEA_STL
           - 2021_02_BUF_MIA
           - 2026_12_CAR_TB
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: official_name
         description: >-
           Name of the official as First Last, spelled as in the NFL's official
@@ -9656,15 +9650,13 @@ tables:
           nflverse identifier for games. Format is season, week, away_team,
           home_team
         type: string
+        constraints: [foreign_key]
         examples:
           - 2025_01_CAR_JAX
           - 2025_06_BUF_ATL
           - 2025_12_CLE_LV
           - 2025_15_TEN_SF
           - 2025_22_SEA_NE
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: old_game_id
         description: >-
           Legacy NFL game ID.
@@ -10403,6 +10395,7 @@ tables:
             - constraints: [required] # all values present
       - name: game_id
         type: string
+        constraints: [foreign_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
@@ -10411,8 +10404,6 @@ tables:
           - 2026_14_TB_BAL
         todo: |
           - Add a `description`.
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: team
         description: >-
           Abbreviation of player's team
@@ -12006,6 +11997,7 @@ tables:
             - constraints: [required] # all values present
       - name: game_id
         type: string
+        constraints: [foreign_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
@@ -12014,8 +12006,6 @@ tables:
           - 2026_14_TB_BAL
         todo: |
           - Add a `description`.
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: opponent_team
         description: >-
           Abbreviation of opponent team
@@ -13474,7 +13464,6 @@ tables:
     todo: |
       - Write the table's `description`. What's the grain? What's the
         population? How was the data collected?
-      - Record a `primary_key`, if present.
     columns:
       - name: game_id
         description: >-
@@ -13483,18 +13472,13 @@ tables:
           underscore, the home team. This is the primary identifier for a given
           game and is also used in various nflverse dataframes.
         type: string
+        constraints: [primary_key]
         examples:
           - 1999_05_MIA_IND
           - 2006_13_KC_CLE
           - 2013_11_OAK_HOU
           - 2019_16_HOU_TB
           - 2026_12_CAR_TB
-        todo: |
-          - Specify `constraints`. Some options suggested by the data (distinct
-            count is approximate):
-            - constraints: [required, unique] # values look distinct & present
-            - constraints: [primary_key] # values look distinct & present
-            - constraints: [required] # all values present
       - name: season
         description: >-
           The year of the NFL season. This represents the whole season, so
@@ -13992,15 +13976,13 @@ tables:
         description: >-
           nflfastR game ID
         type: string
+        constraints: [foreign_key]
         examples:
           - 2026_01_BAL_IND
           - 2026_04_LAC_SEA
           - 2026_08_LAC_LA
           - 2026_11_MIN_SF
           - 2026_14_TB_BAL
-        todo: |
-          - Specify `constraints`. Some options suggested by the data:
-            - constraints: [required] # all values present
       - name: pfr_game_id
         description: >-
           PFR game ID
@@ -14366,4 +14348,20 @@ relationships:
   - join: pbp.fantasy_id = players.gsis_id
     cardinality: many-to-one
   - join: rosters.gsis_id = players.gsis_id
+    cardinality: many-to-one
+  - join: pbp.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: ff_opportunity.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: ftn_charting.nflverse_game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: officials.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: participation.nflverse_game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: player_stats.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: snap_counts.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: team_stats.game_id = schedules.game_id
     cardinality: many-to-one

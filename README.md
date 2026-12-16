@@ -5,8 +5,9 @@ One data dictionary for every nflverse dataset, written in
 `nflverse.com/dictionary/`.
 
 **Status:** all 24 tables are drafted, have nflreadr's column descriptions
-and validate against the current data. Keys and relationships exist for pbp,
-players and rosters only. The remaining work is in the `todo`s.
+and validate against the current data. Keys and relationships exist for
+player IDs (to `players.gsis_id`) and game IDs (to `schedules.game_id`). The
+remaining work is in the `todo`s.
 
 ## Working on the dictionary
 
