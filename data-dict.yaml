@@ -4170,6 +4170,7 @@ tables:
           - Always empty in the current file, so there's no range to describe.
             Pick the number type once it has values (likely a quantity in
             percent, like player_owned_avg).
+          - Reported in https://github.com/dynastyprocess/data/issues/89.
       - name: player_owned_yahoo
         description: >-
           The percentage that this player is rostered in Yahoo leagues
@@ -4179,6 +4180,7 @@ tables:
           - Always empty in the current file, so there's no range to describe.
             Pick the number type once it has values (likely a quantity in
             percent, like player_owned_avg).
+          - Reported in https://github.com/dynastyprocess/data/issues/89.
       - name: player_image_url
         description: >-
           An image of the player
@@ -5300,6 +5302,7 @@ tables:
         examples: ["0", L, M, R]
         todo: |
           - Since 2023 some rows are "0" instead of R/L/M. Missing value?
+          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
       - name: qb_location
         description: >-
           pre-snap position of quarterback(U = under center, S = shotgun, P =
@@ -5309,6 +5312,7 @@ tables:
         todo: |
           - Values with a leading space (" S") and "0" since 2023. Clean up
             upstream?
+          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
       - name: n_offense_backfield
         description: >-
           number of players in the backfield at the snap
@@ -5369,6 +5373,7 @@ tables:
         todo: |
           - Values with a leading space (" CHK") and "0" since 2023. Clean up
             upstream?
+          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
       - name: is_catchable_ball
         description: >-
           catchable ball(defined by throws that are generally on target that
@@ -6633,6 +6638,7 @@ tables:
       parquet: data/player_stats.parquet
     todo: |
       - No key: game_id + player_id is unique, but 544 rows have no player_id.
+      - Reported in https://github.com/nflverse/nflfastR/issues/675.
     columns:
       - name: player_id
         description: >-
@@ -8966,6 +8972,7 @@ relationships:
     todo: |
       - 467 gsis_ids (513 rows, 2026 data) aren't in players, e.g. 00-0031086
         (Tajh Boyd), 00-0040280 (Ethan Garbers). Add them to players?
+      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: depth_charts.gsis_id = players.gsis_id
     cardinality: many-to-one
   - join: draft_picks.gsis_id = players.gsis_id
@@ -8979,6 +8986,7 @@ relationships:
     todo: |
       - 3 gsis_ids aren't in players: 00-0036470 (Micah Simon), 00-0035546
         (LJ Scott), 00-0035387 (Nico Evans). Add them to players?
+      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: injuries.gsis_id = players.gsis_id
     cardinality: many-to-one
   - join: ngs_passing.player_gsis_id = players.gsis_id
@@ -9001,6 +9009,7 @@ relationships:
     todo: |
       - 242 pfr_ids aren't in players, e.g. BabeBi00, TaylCh04 (prospects who
         never played?)
+      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: draft_picks.pfr_player_id = players.pfr_id
     cardinality: many-to-one
     description: >-
@@ -9008,6 +9017,7 @@ relationships:
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
       - 79 pfr_player_ids aren't in players, e.g. PankIr20, HeatJo20.
+      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: ff_playerids.pfr_id = players.pfr_id
     cardinality: many-to-one
     description: >-
@@ -9015,6 +9025,7 @@ relationships:
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
       - 24 pfr_ids aren't in players, e.g. McDoCo00, HarrDe11.
+      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: pfr_passing.pfr_id = players.pfr_id
     cardinality: many-to-one
     description: >-
@@ -9037,6 +9048,7 @@ relationships:
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
     todo: |
       - 17 pfr_ids aren't in players, e.g. StinJo20, GWa20.
+      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: pbp.game_id = schedules.game_id
     cardinality: many-to-one
   - join: ff_opportunity.game_id = schedules.game_id
