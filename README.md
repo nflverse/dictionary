@@ -185,8 +185,8 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
 
 The `todo`s hold the details; these are the issues they link to. After an
 upstream fix and rebuild, run `scripts/data.sh <tables>` and check the data
-before dropping a `todo` (nflfastR#675 was fixed this way: the player stats
-got their keys).
+before dropping a `todo` (nflfastR#675 and #677 were fixed this way: the
+player stats got their keys, then correct season shares).
 
 - [ffopportunity#28](https://github.com/ffverse/ffopportunity/issues/28):
   the `latest-data` files of older seasons are never rebuilt, so 2006-2022
@@ -194,10 +194,7 @@ got their keys).
   duplicated plays (#23) and IDs and plays are stale.
   [ffopportunity#24](https://github.com/ffverse/ffopportunity/issues/24):
   `implied_total` is wrong for home teams.
-- [nflfastR#677](https://github.com/nflverse/nflfastR/issues/677): season
-  `target_share` and `air_yards_share` use the first team's totals for
-  players who changed teams.
-  [nflfastR#526](https://github.com/nflverse/nflfastR/issues/526): targets
+- [nflfastR#526](https://github.com/nflverse/nflfastR/issues/526): targets
   (stat 115) are missing in the raw play stats of 2003-2008, which also
   leaves receiving air yards at 0 in 2006-2008. Air yards before 2006 are
   scraps (pbp has none).

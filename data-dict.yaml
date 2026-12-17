@@ -2116,8 +2116,10 @@ tables:
         examples: ["", astroturf, fieldturf, grass, matrixturf, sportturf]
         todo: |
           - Has "grass " with a trailing space (2021) besides "grass", and ""
-            for 187 games since 2022. Fixed in schedules (NA for "", trimmed),
-            which pbp takes it from: rebuild pbp 2021 onwards.
+            for 187 games since 2022. Fixed in the schedules release (NA for "",
+            trimmed), but pbp takes it from nflreadr's `load_schedules()`,
+            which still reads nfldata's `data/games.rds`. Once it reads the
+            release, rebuild pbp 2021 onwards.
       - name: temp
         description: >-
           The temperature at the stadium only for 'roof' = 'outdoors' or
@@ -7417,14 +7419,14 @@ tables:
       parquet: data/player_stats_week.parquet
     todo: |
       - Targets and air yards have gaps: targets are unknown in 2003-2008 and
-        come out as 0, and air yards before 2006 are scraps (pbp has none). The
-        shares and ratios built on them are then NaN, or Inf for Tony Martin in
-        2001_15_BUF_ATL (`air_yards_share` and `wopr`; the ranges leave it
-        out). NA would be clearer than 0, NaN and Inf. Receiving air yards in
-        2006-2008 could come from completions, where pbp has both air yards and
-        the receiver.
-      - Reported in https://github.com/nflverse/nflfastR/issues/677 (targets:
-        https://github.com/nflverse/nflfastR/issues/526).
+        come out as 0, and air yards before 2006 are scraps (pbp has none).
+        The shares are NA when the team has no targets or air yards, but the
+        few team-weeks of 2003-2008 with a handful of targets get meaningless
+        shares, and `air_yards_share` is 0 in 2006-2008 because receiving air
+        yards are. NA would be clearer than 0 for the targets. Receiving air
+        yards in 2006-2008 could come from completions, where pbp has both air
+        yards and the receiver.
+      - Reported in https://github.com/nflverse/nflfastR/issues/526.
     columns:
       - name: player_id
         description: >-
@@ -8315,17 +8317,12 @@ tables:
     source:
       parquet: data/player_stats_reg.parquet
     todo: |
-      - For players with targets for more than one team in a season (298 since
-        2009), `target_share` and `air_yards_share` (and so `wopr`) divide by
-        the totals of their first team only, e.g. Van Jefferson 2023: 43
-        targets over the Rams' total gives 0.077, over the Rams' and Falcons'
-        0.040. Madison Hedgecock 2007 is Inf: his first team, the Rams, has no
-        targets (see the next item); the ranges leave it out.
       - Targets and air yards have the same gaps as in player_stats_week:
         targets are unknown in 2003-2008 and come out as 0, and air yards
-        before 2006 are scraps.
-      - Reported in https://github.com/nflverse/nflfastR/issues/677 (targets:
-        https://github.com/nflverse/nflfastR/issues/526).
+        before 2006 are scraps. The few players with targets in those seasons
+        get meaningless shares, e.g. Madison Hedgecock 2007 has a
+        `target_share` of 1 (his team's only target).
+      - Reported in https://github.com/nflverse/nflfastR/issues/526.
     columns:
       - name: player_id
         description: >-
@@ -8701,7 +8698,7 @@ tables:
           Player's share of the team's air yards in the season. Only from 2009
           (see `receiving_air_yards`).
         type: number(quantity)
-        range: [-1, 2]
+        range: [-0.091, 1.13]
       - name: wopr
         description: >-
           Weighted OPportunity Rating - 1.5 x target_share + 0.7 x
