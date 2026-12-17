@@ -2115,7 +2115,9 @@ tables:
         type: string
         examples: ["", astroturf, fieldturf, grass, matrixturf, sportturf]
         todo: |
-          - Has "grass " with a trailing space (since 2021) besides "grass".
+          - Has "grass " with a trailing space (2021) besides "grass", and ""
+            for 187 games since 2022. Fixed in schedules (NA for "", trimmed),
+            which pbp takes it from: rebuild pbp 2021 onwards.
       - name: temp
         description: >-
           The temperature at the stadium only for 'roof' = 'outdoors' or
@@ -11007,30 +11009,30 @@ tables:
       - name: roof
         description: >-
           What was the status of the stadium's roof? One of outdoors, open,
-          closed, dome
-        type: string
-        examples: ["", closed, dome, open, outdoors]
-        todo: |
-          - Empty string for upcoming games in stadiums with a retractable roof
-            (open or closed is decided on game day). Should be NA; then this can
-            be an enum (outdoors, dome, closed, open).
+          closed, dome. Empty for upcoming games in stadiums with a retractable
+          roof: open or closed is decided on game day.
+        type: enum
+        values:
+          - "outdoors"
+          - "dome"
+          - "closed"
+          - "open"
       - name: surface
         description: >-
           What type of ground the game was played on
         type: string
         examples:
-          - ""
           - a_turf
           - astroplay
           - astroturf
           - dessograss
           - fieldturf
           - grass
-          - "grass "
           - matrixturf
           - sportturf
         todo: |
-          - Has "grass " with a trailing space besides "grass".
+          - Empty for 187 played games since 2022 (e.g. all 2026 games at
+            MetLife Stadium and SoFi Stadium). Fill in upstream?
       - name: temp
         description: >-
           The temperature at the stadium (for outdoors and open only)
