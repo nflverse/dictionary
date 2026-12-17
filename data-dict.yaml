@@ -6318,12 +6318,21 @@ tables:
         examples: [Abdomen, Finger, Knee, Quadricep, Wrist]
       - name: practice_status
         description: >-
-          Player's participation in practice
+          Player's participation in practice. "Out (Definitely Will Not Play)"
+          only until 2015.
         type: string
         examples:
           - Did Not Participate In Practice
           - Full Participation in Practice
           - Limited Participation in Practice
+          - Out (Definitely Will Not Play)
+        todo: |
+          - A newline and four spaces ("\n    ") on 215 rows of 2011-2024: players
+            with a game status but no practice entry (`practice_primary_injury`
+            is empty there too). From 2025 these rows are NA. Clean the
+            2009-2024 files upstream (trim, NA for "").
+          - "Note" on one row (Arron Mosby, 2024 week 1, the Brazil game), with
+            a free-text note in `practice_primary_injury` instead of an injury.
       - name: date_modified
         description: >-
           When the player's report was last modified. Tells which of two rows
