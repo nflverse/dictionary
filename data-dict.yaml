@@ -6,7 +6,8 @@ description: >-
   stats and more, mostly as release assets of
   [nflverse-data](https://github.com/nflverse/nflverse-data). Load it with
   nflreadr (R) or nflreadpy (Python), or directly from their respective
-  releases.
+  releases. Open questions about the data are collected in
+  [the list of open todos](todos.html).
 
 tables:
   - name: pbp
