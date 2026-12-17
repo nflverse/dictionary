@@ -17,7 +17,11 @@ tables:
       (expected points, win probability, completion probability, expected yards
       after catch, expected dropback). The 1999 and 2000 seasons are still
       published but not covered here: nflfastR no longer supports them, and they
-      have known bugs that won't be fixed.
+      have known bugs that won't be fixed. Player columns come in two families:
+      `*_player_id` and `*_player_name` are from the NFL's official stats of the
+      play, while `passer`, `rusher`, `receiver`, `name` and `fantasy` (with
+      their `_id` columns) are parsed from the play description and also cover
+      plays nullified by a penalty (see `fantasy_id` and `fantasy_player_id`).
     source:
       parquet: data/pbp.parquet
     columns:
@@ -1034,13 +1038,18 @@ tables:
         range: [0, 1]
       - name: passer_player_id
         description: >-
-          Unique identifier for the player that attempted the pass.
+          GSIS ID of the player who attempted the pass, from the NFL's official
+          stats of the play. Empty on plays nullified by a penalty (`play_type`
+          `no_play`) and on scrambles, which official stats count as runs.
+          `passer_id` is the counterpart parsed from the play description.
         type: string
         constraints: [foreign_key]
         examples: [00-0023459, 00-0034857, 00-0038416, 00-0040014, 00-0041562]
       - name: passer_player_name
         description: >-
-          String name for the player that attempted the pass.
+          Name of the player who attempted the pass, from the NFL's official
+          stats of the play. Empty where `passer_player_id` is; `passer` is the
+          parsed counterpart.
         type: string
         examples: [A.Cole, D.Jones, J.Herbert, M.Jones, Z.Flowers]
       - name: passing_yards
@@ -1053,13 +1062,19 @@ tables:
         range: [-24, 99]
       - name: receiver_player_id
         description: >-
-          Unique identifier for the receiver that was targeted on the pass.
+          GSIS ID of the targeted receiver, from the NFL's official stats of the
+          play. Empty on plays nullified by a penalty. In 2003-2008 the official
+          stats name no receiver on incomplete passes and interceptions, so it
+          is empty on almost all of them. `receiver_id` is the counterpart
+          parsed from the play description.
         type: string
         constraints: [foreign_key]
         examples: [00-0031381, 00-0036905, 00-0039041, 00-0040126, 00-0041489]
       - name: receiver_player_name
         description: >-
-          String name for the targeted receiver.
+          Name of the targeted receiver, from the NFL's official stats of the
+          play. Empty where `receiver_player_id` is; `receiver` is the parsed
+          counterpart.
         type: string
         examples:
           - A.Abdullah
@@ -1079,13 +1094,18 @@ tables:
         range: [-22, 99]
       - name: rusher_player_id
         description: >-
-          Unique identifier for the player that attempted the run.
+          GSIS ID of the player who ran the ball, from the NFL's official stats
+          of the play, including the quarterback on scrambles. Empty on plays
+          nullified by a penalty. `rusher_id` is the counterpart parsed from the
+          play description.
         type: string
         constraints: [foreign_key]
         examples: [00-0023459, 00-0036389, 00-0038794, 00-0040014, 00-0041562]
       - name: rusher_player_name
         description: >-
-          String name for the player that attempted the run.
+          Name of the player who ran the ball, from the NFL's official stats of
+          the play. Empty where `rusher_player_id` is; `rusher` is the parsed
+          counterpart.
         type: string
         examples: [A.Abdullah, D.Swift, K.Allen, Q.Judkins, Z.Jones]
       - name: rushing_yards
@@ -2179,8 +2199,9 @@ tables:
         range: [0, 1]
       - name: passer
         description: >-
-          Name of the dropback player (scrambles included) including plays with
-          penalties.
+          Name of the dropback player (scrambles included), parsed from the play
+          description (`desc`), so also on plays nullified by a penalty. Each
+          `passer_id` has one name: the most common one.
         type: string
         examples: [A.Cole, D.Jones, J.Herbert, M.Jones, Z.Flowers]
       - name: passer_jersey_number
@@ -2190,7 +2211,10 @@ tables:
         examples: [0, 7, 14, 19, 86]
       - name: rusher
         description: >-
-          Name of the rusher (no scrambles) including plays with penalties.
+          Name of the rusher, parsed from the play description (`desc`), so also
+          on plays nullified by a penalty. Empty on scrambles (the quarterback
+          is in `passer`). On aborted snaps without a pass, the player charged
+          with the fumble.
         type: string
         examples: [A.Abdullah, E.Demercado, K.Concepcion, Q.Judkins, Z.Branch]
       - name: rusher_jersey_number
@@ -2200,7 +2224,10 @@ tables:
         examples: [0, 18, 36, 60, 92]
       - name: receiver
         description: >-
-          Name of the receiver including plays with penalties.
+          Name of the targeted receiver, parsed from the play description
+          (`desc`), so also on plays nullified by a penalty and on the 2003-2008
+          incomplete passes and interceptions that `receiver_player_name` leaves
+          empty.
         type: string
         examples:
           - A.Abdullah
@@ -2243,26 +2270,36 @@ tables:
         range: [0, 1]
       - name: passer_id
         description: >-
-          ID of the player in the 'passer' column.
+          GSIS ID of the player in `passer`. It isn't read from the play: it is
+          the most common `passer_player_id` of that name on that team
+          (`posteam`) in that season. Unlike `passer_player_id`, filled on plays
+          nullified by a penalty and on scrambles.
         type: string
         constraints: [foreign_key]
         examples: [00-0023459, 00-0034857, 00-0038416, 00-0040014, 00-0041562]
       - name: rusher_id
         description: >-
-          ID of the player in the 'rusher' column.
+          GSIS ID of the player in `rusher`: the most common `rusher_player_id`
+          of that name on that team (`posteam`) in that season, or on aborted
+          snaps without a pass `fumbled_1_player_id`. Unlike `rusher_player_id`,
+          filled on plays nullified by a penalty and empty on scrambles; the two
+          also differ on some aborted snaps.
         type: string
         constraints: [foreign_key]
         examples: [00-0023459, 00-0036322, 00-0038685, 00-0039923, 00-0041562]
       - name: receiver_id
         description: >-
-          ID of the player in the 'receiver' column.
+          GSIS ID of the player in `receiver`: the most common
+          `receiver_player_id` of that name on that team (`posteam`) in that
+          season. Unlike `receiver_player_id`, filled on plays nullified by a
+          penalty and on 2003-2008 incomplete passes and interceptions.
         type: string
         constraints: [foreign_key]
         examples: [00-0031381, 00-0036905, 00-0039041, 00-0040126, 00-0041489]
       - name: name
         description: >-
-          Name of the 'passer' if it is not 'NA', or name of the 'rusher'
-          otherwise.
+          Name of the `passer` if it is not empty, or of the `rusher` otherwise
+          (parsed from the play description, see `passer_id`).
         type: string
         examples: [A.Abdullah, E.Chism, K.Coleman, P.Ricard, Z.Branch]
       - name: jersey_number
@@ -2272,31 +2309,44 @@ tables:
         examples: [0, 18, 36, 62, 92]
       - name: id
         description: >-
-          ID of the player in the 'name' column.
+          ID of the player in `name`: `passer_id` if not empty, else `rusher_id`.
         type: string
         constraints: [foreign_key]
         examples: [00-0023459, 00-0036309, 00-0038496, 00-0039875, 00-0041562]
       - name: fantasy_player_name
         description: >-
-          Name of the rusher on rush plays or receiver on pass plays (from
-          official stats).
+          Name of the rusher on rush plays or receiver on pass plays, from the
+          NFL's official stats of the play: `rusher_player_name` if not empty,
+          else `receiver_player_name`. See `fantasy_player_id`.
         type: string
         examples: [A.Abdullah, D.Kincaid, J.Watson, P.Brown, X.Legette]
       - name: fantasy_player_id
         description: >-
-          ID of the rusher on rush plays or receiver on pass plays (from
-          official stats).
+          ID of the rusher on rush plays or receiver on pass plays, from the
+          NFL's official stats of the play: `rusher_player_id` if not empty,
+          else `receiver_player_id`. So the quarterback on scrambles, and empty
+          on plays nullified by a penalty, on sacks and on 2003-2008 incomplete
+          passes and interceptions (see `receiver_player_id`). `fantasy_id` is
+          the counterpart parsed from the play description, which is filled on
+          those plays (except sacks).
         type: string
         constraints: [foreign_key]
         examples: [00-0027973, 00-0036322, 00-0038997, 00-0040122, 00-0041489]
       - name: fantasy
         description: >-
-          Name of the rusher on rush plays or receiver on pass plays.
+          Name of the rusher on rush plays or receiver on pass plays, parsed
+          from the play description: `rusher`, else `receiver`, else `passer` on
+          scrambles. See `fantasy_id`.
         type: string
         examples: [A.Abdullah, D.Kincaid, J.Watson, P.Brown, X.Legette]
       - name: fantasy_id
         description: >-
-          ID of the rusher on rush plays or receiver on pass plays.
+          ID of the rusher on rush plays or receiver on pass plays, parsed from
+          the play description: `rusher_id`, else `receiver_id`, else
+          `passer_id` on scrambles. Unlike `fantasy_player_id` (official stats),
+          filled on plays nullified by a penalty and on 2003-2008 incomplete
+          passes and interceptions. Where both are filled they agree except on a
+          few hundred plays, mostly aborted snaps.
         type: string
         constraints: [foreign_key]
         examples: [00-0027973, 00-0036309, 00-0038728, 00-0040122, 00-0041489]
