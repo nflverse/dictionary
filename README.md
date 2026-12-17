@@ -29,7 +29,9 @@ team_stats_week, team_stats_reg, schedules, snap_counts and trades. For each:
   ftn_charting and the ff_opportunity pbp tables to pbp;
 - `todo`s for open questions about the data itself (IDs missing from players,
   dirty values, tables without a clean key). data-dict reports each as an S31
-  warning; that list is the remaining work.
+  warning; that list is the remaining work. All of them are on one page,
+  [todos.html](https://nflverse.github.io/dictionary/todos.html), linked
+  from the dictionary's description.
 
 The page shows each table's row count and value profiles from the data of
 all covered seasons.
@@ -39,6 +41,8 @@ all covered seasons.
 - `data-dict.yaml`: the dictionary.
 - `scripts/data.sh`: downloads the data and writes `data/<table>.parquet`,
   the dictionary's `source` paths.
+- `scripts/todos.sh`: writes every `todo` to `_site/todos.html`, grouped
+  by table, with links to the dictionary page and the upstream issues.
 - `scripts/migrate.R`: copies column descriptions from nflreadr's old
   dictionaries into a drafted table (used when adding a table).
 - `.github/workflows/site.yaml`: builds and deploys the site.
@@ -97,6 +101,7 @@ scripts/data.sh pbp rosters            # only these tables
 data-dict validate-spec data-dict.yaml # the YAML alone
 data-dict validate-data data-dict.yaml # names, types, values, keys vs. data/
 mkdir -p _site && data-dict render data-dict.yaml -o _site/index.html
+scripts/todos.sh                       # _site/todos.html
 ```
 
 Validate rules on the latest season (`--latest`): older seasons have known

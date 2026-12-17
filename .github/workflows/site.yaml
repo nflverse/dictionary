@@ -72,6 +72,7 @@ jobs:
         run: |
           mkdir -p _site
           data-dict render data-dict.yaml -o _site/index.html
+          scripts/todos.sh _site/todos.html
 
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
