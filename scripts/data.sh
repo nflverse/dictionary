@@ -21,6 +21,8 @@ duckdb="${DUCKDB:-duckdb}"
 
 # table | repo | release tag | file name ({season} marks files split by season)
 # | first season, if later than $min_season
+# A tag `branch:<name>` takes the file from that branch of the repo instead of
+# a release (file name = its path in the repo; no {season}).
 tables="
 pbp|nflverse/nflverse-data|pbp|play_by_play_{season}.parquet|2001
 players|nflverse/nflverse-data|players|players.parquet
@@ -30,7 +32,10 @@ contracts|nflverse/nflverse-data|contracts|historical_contracts.parquet
 depth_charts|nflverse/nflverse-data|depth_charts|depth_charts_{season}.parquet|2025
 draft_picks|nflverse/nflverse-data|draft_picks|draft_picks.parquet
 espn_qbr|nflverse/nflverse-data|espn_data|qbr_season_level.parquet
-ff_opportunity|ffverse/ffopportunity|latest-data|ep_weekly_{season}.parquet
+ff_rankings|dynastyprocess/data|branch:master|files/db_fpecr.parquet
+ff_opportunity_weekly|ffverse/ffopportunity|latest-data|ep_weekly_{season}.parquet
+ff_opportunity_pbp_pass|ffverse/ffopportunity|latest-data|ep_pbp_pass_{season}.parquet
+ff_opportunity_pbp_rush|ffverse/ffopportunity|latest-data|ep_pbp_rush_{season}.parquet
 ftn_charting|nflverse/nflverse-data|ftn_charting|ftn_charting_{season}.parquet
 injuries|nflverse/nflverse-data|injuries|injuries_{season}.parquet
 ngs_passing|nflverse/nflverse-data|nextgen_stats|ngs_passing.parquet
@@ -39,15 +44,17 @@ ngs_rushing|nflverse/nflverse-data|nextgen_stats|ngs_rushing.parquet
 officials|nflverse/nflverse-data|officials|officials.parquet
 participation|nflverse/nflverse-data|pbp_participation|pbp_participation_{season}.parquet
 pfr_passing|nflverse/nflverse-data|pfr_advstats|advstats_season_pass.parquet
-player_stats|nflverse/nflverse-data|stats_player|stats_player_week_{season}.parquet|2001
-team_stats|nflverse/nflverse-data|stats_team|stats_team_week_{season}.parquet|2001
+player_stats_week|nflverse/nflverse-data|stats_player|stats_player_week_{season}.parquet|2001
+player_stats_reg|nflverse/nflverse-data|stats_player|stats_player_reg_{season}.parquet|2001
+team_stats_week|nflverse/nflverse-data|stats_team|stats_team_week_{season}.parquet|2001
+team_stats_reg|nflverse/nflverse-data|stats_team|stats_team_reg_{season}.parquet|2001
 schedules|nflverse/nflverse-data|schedules|games.parquet
 snap_counts|nflverse/nflverse-data|snap_counts|snap_counts_{season}.parquet|2013
 trades|nflverse/nflverse-data|trades|trades.parquet
 "
 # Described in the dictionary, but not published as parquet yet: dynastyprocess
 # only has .rds and .csv. Skipped until the data pipeline publishes parquet.
-pending="ff_playerids ff_rankings"
+pending="ff_playerids"
 
 latest_only=false
 wanted=()
@@ -76,10 +83,20 @@ store() { # file key value
   mv "$1.tmp" "$1"
 }
 
-# Release assets: name, updated_at, size, url (one API listing per release)
+# Release assets: name, updated_at, size, url (one API listing per release).
+# For repo files: path, blob sha, size, raw url.
 for release in $(echo "$tables" | awk -F'|' 'NF { print $2 "@" $3 }' | sort -u); do
   repo="${release%@*}"
   tag="${release#*@}"
+  if [[ "$tag" == branch:* ]]; then
+    branch="${tag#branch:}"
+    echo "$tables" | awk -F'|' -v r="$repo" -v t="$tag" '$2 == r && $3 == t { print $4 }' |
+      while read -r path; do
+        gh api "repos/$repo/contents/$path?ref=$branch" \
+          --jq '[.path, .sha, (.size | tostring), .download_url] | @tsv'
+      done > "$work/${release//\//_}.tsv"
+    continue
+  fi
   id="$(gh api "repos/$repo/releases/tags/$tag" --jq .id)"
   gh api --paginate "repos/$repo/releases/$id/assets?per_page=100" \
     --jq '.[] | [.name, .updated_at, (.size | tostring), .browser_download_url] | @tsv' \
@@ -91,7 +108,7 @@ done
 echo "$tables" | while IFS='|' read -r name repo tag file first; do
   [ -z "$name" ] && continue
   # depth_charts changed its schema in 2025, and nflfastR dropped 1999 and 2000
-  # (pbp, player_stats, team_stats); the dictionary describes the seasons after
+  # (pbp, player and team stats); the dictionary describes the seasons after
   first="${first:-$min_season}"
   listing="$work/${repo//\//_}@$tag.tsv"
   if [[ "$file" == *"{season}"* ]]; then
