@@ -6078,22 +6078,16 @@ tables:
         examples: [103, 1419, 2417, 3680, 5002]
       - name: starting_hash
         description: >-
-          hash the ball was place(L = left, M = middle, R = right)
+          hash the ball was placed on (L = left, M = middle, R = right). NA
+          if not charted
         type: string
-        examples: ["0", L, M, R]
-        todo: |
-          - Since 2023 some rows are "0" instead of R/L/M. Missing value?
-          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+        examples: [L, M, R]
       - name: qb_location
         description: >-
-          pre-snap position of quarterback(U = under center, S = shotgun, P =
-          pistol)
+          pre-snap position of quarterback (U = under center, S = shotgun, P =
+          pistol). NA if not charted
         type: string
-        examples: ["0", P, S, U]
-        todo: |
-          - Values with a leading space (" S") and "0" since 2023. Clean up
-            upstream?
-          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+        examples: [P, S, U]
       - name: n_offense_backfield
         description: >-
           number of players in the backfield at the snap
@@ -6143,18 +6137,12 @@ tables:
       - name: read_thrown
         description: >-
           which read in the quarterback's progression the throw was made to,
-          using FTN's charting key: "0" = first (primary) read, "1" = second
-          read, "2" = third read or later, "CHK" = checkdown, "DES" = designed
-          read (throws with no progression, e.g. screens and many RPOs), "SD" =
-          scramble drill (throw made after the play broke down). The "0" code
-          is only used from 2023 onwards; in 2022 primary reads are not coded
-          and appear as NA
+          using FTN's charting key: "1" = first read, "2" = second read, "CHK"
+          = checkdown, "DES" = designed read (e.g. screens), "SD" = scramble
+          drill (throw made after the play broke down). NA if no read was
+          charted, e.g. on runs and sacks
         type: string
-        examples: ["0", "1", "2", CHK, DES, SD]
-        todo: |
-          - Values with a leading space (" CHK") and "0" since 2023. Clean up
-            upstream?
-          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+        examples: ["1", "2", CHK, DES, SD]
       - name: is_catchable_ball
         description: >-
           catchable ball(defined by throws that are generally on target that
