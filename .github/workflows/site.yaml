@@ -70,8 +70,7 @@ jobs:
 
       - name: Render
         run: |
-          mkdir -p _site
-          data-dict render data-dict.yaml -o _site/index.html
+          scripts/render.sh _site/index.html
           scripts/todos.sh _site/todos.html
 
       - uses: actions/upload-pages-artifact@v5
