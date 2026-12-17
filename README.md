@@ -41,6 +41,9 @@ all covered seasons.
 - `data-dict.yaml`: the dictionary.
 - `scripts/data.sh`: downloads the data and writes `data/<table>.parquet`,
   the dictionary's `source` paths.
+- `scripts/render.sh`: renders the dictionary to `_site/index.html` and
+  drops the profile charts that say nothing (IDs, names, free text; the
+  rule is at the top of the script).
 - `scripts/todos.sh`: writes every `todo` to `_site/todos.html`, grouped
   by table, with links to the dictionary page and the upstream issues.
 - `scripts/migrate.R`: copies column descriptions from nflreadr's old
@@ -61,7 +64,7 @@ From an empty cache this takes about 90 seconds (~670 MB), with nothing
 changed about 30 seconds, mostly API calls.
 
 The workflow runs on pushes to main (and by hand): it restores `cache/`, runs
-`scripts/data.sh`, renders with `data-dict render` and deploys to GitHub
+`scripts/data.sh`, renders with `scripts/render.sh` and deploys to GitHub
 Pages. Pull requests run the same build without deploying, and main requires
 that `build` check to pass before merging (admins can still push directly).
 
@@ -100,7 +103,7 @@ scripts/data.sh --latest               # latest season only
 scripts/data.sh pbp rosters            # only these tables
 data-dict validate-spec data-dict.yaml # the YAML alone
 data-dict validate-data data-dict.yaml # names, types, values, keys vs. data/
-mkdir -p _site && data-dict render data-dict.yaml -o _site/index.html
+scripts/render.sh                      # _site/index.html
 scripts/todos.sh                       # _site/todos.html
 ```
 
@@ -170,6 +173,8 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
 - `source` takes one local parquet file: no URLs, and globs aren't supported
   yet despite the spec. Hence one bound file per table.
 - `render -o <file>` needs the output folder to exist.
+- `render` draws a chart for every profiled column and has no option to hide
+  one, so `scripts/render.sh` edits the page's embedded JSON afterwards.
 - Known bugs we hit:
   [#266](https://github.com/tidyverse/data-dict/issues/266) (dates written by
   DuckDB read as numbers; fix in
