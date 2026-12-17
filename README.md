@@ -11,11 +11,12 @@ any package release.
 
 ## What's in it
 
-`data-dict.yaml` describes 24 tables: pbp, players, rosters, combine,
+`data-dict.yaml` describes 28 tables: pbp, players, rosters, combine,
 contracts, depth_charts, draft_picks, espn_qbr, ff_playerids, ff_rankings,
-ff_opportunity, ftn_charting, injuries, ngs_passing, ngs_receiving,
-ngs_rushing, officials, participation, pfr_passing, player_stats, team_stats,
-schedules, snap_counts and trades. For each:
+ff_opportunity_weekly, ff_opportunity_pbp_pass, ff_opportunity_pbp_rush,
+ftn_charting, injuries, ngs_passing, ngs_receiving, ngs_rushing, officials,
+participation, pfr_passing, player_stats_week, player_stats_reg,
+team_stats_week, team_stats_reg, schedules, snap_counts and trades. For each:
 
 - a description with the grain (what a row is, with its key), the seasons
   covered and the source;
@@ -24,8 +25,8 @@ schedules, snap_counts and trades. For each:
   over all covered seasons;
 - primary keys where the data has a clean one, and relationships: player IDs
   to `players.gsis_id` (checked), PFR IDs to `players.pfr_id` (documented
-  only, see below), game IDs to `schedules.game_id`, participation and
-  ftn_charting to pbp;
+  only, see below), game IDs to `schedules.game_id`, participation,
+  ftn_charting and the ff_opportunity pbp tables to pbp;
 - `todo`s for open questions about the data itself (IDs missing from players,
   dirty values, tables without a clean key). data-dict reports each as an S31
   warning; that list is the remaining work.
@@ -65,16 +66,22 @@ that `build` check to pass before merging (admins can still push directly).
 Datasets split by season are covered from 1999 onwards, with these
 exceptions (`scripts/data.sh` sets them, the table descriptions say so):
 
-- pbp, player_stats and team_stats start in 2001. The 1999 and 2000 seasons
+- pbp and the player and team stats start in 2001. The 1999 and 2000 seasons
   are still published, but nflfastR no longer supports them and their known
   bugs won't be fixed.
 - depth_charts starts in 2025: earlier seasons have a different schema,
   which the dictionary doesn't describe.
 - snap_counts starts in 2013: the 2012 file is empty (its data source
   moves next offseason).
-- ff_playerids and ff_rankings are skipped until they are published as
-  parquet (dynastyprocess only has `.rds` and `.csv`). Their sections have no
-  profiles, and `validate-data` reports their missing source (M05).
+- ff_rankings is `load_ff_rankings("all")`, the full history from
+  `files/db_fpecr.parquet` on dynastyprocess/data's `master` branch (not a
+  release: `scripts/data.sh` takes it with a `branch:master` tag and uses
+  the file's blob sha to tell when it changed). `"draft"` is its latest
+  scrape plus `bye`. `"week"` is a different dataset and isn't described
+  until it's published as parquet.
+- ff_playerids is skipped until it's published as parquet (dynastyprocess
+  only has `.rds` and `.csv`). Its section has no profiles, and
+  `validate-data` reports its missing source (M05).
 
 Legacy data isn't documented (e.g. nflreadr's old `playerstats` dictionaries).
 
@@ -96,7 +103,7 @@ Validate rules on the latest season (`--latest`): older seasons have known
 quirks the rules don't hold for (e.g. empty `play_type` in 2001, column types
 that change across rosters seasons). On the latest season `validate-data`
 fails only on known data problems: GSIS IDs in contracts that players doesn't
-have, and the two tables waiting for parquet.
+have, and ff_playerids, which is waiting for parquet.
 
 To add a table: add it to `scripts/data.sh` and `scripts/migrate.R`, run
 `scripts/data.sh --latest <table>` and `data-dict draft data/<table>.parquet
@@ -104,6 +111,22 @@ To add a table: add it to `scripts/data.sh` and `scripts/migrate.R`, run
 then `Rscript scripts/migrate.R` (needs R with jsonlite). Work through the new
 table's `todo`s: descriptions, types, enums, constraints, keys and
 relationships (`draft` adds none), and ranges over all seasons.
+
+`draft` into this file puts the new tables right after the `relationships:`
+line, so move them to their place in `tables:` by hand. Drafting into a
+separate file (`-o /tmp/draft.yaml`) and copying the tables over is easier;
+`source` then needs fixing to `data/<table>.parquet`, because `draft` writes
+the path relative to the output file.
+
+A dataset that nflreadr loads with a type argument (`stat_type`,
+`summary_level`, `type`) is one table per file pattern when the columns
+differ, named `<dataset>_<type>`: ff_opportunity_weekly / _pbp_pass /
+_pbp_rush, player_stats_week / _reg, team_stats_week / _reg. A type that is
+a subset of another isn't described separately (ff_rankings "draft" is the
+latest scrape of "all").
+
+Ranges are rounded outward to the precision already used (at most 3
+decimals) and leave out Inf; a `todo` says where Inf occurs.
 
 ## Conventions
 
@@ -120,8 +143,18 @@ relationships (`draft` adds none), and ranges over all seasons.
   relationships without `foreign_key`: documented and drawn, but not
   checked. Multi-column joins are checked one column at a time, not as a pair.
 - **No unique key:** contracts (several rows per player, by design),
-  ff_opportunity (some rows have no `player_id`) and trades (several rows per
-  trade).
+  ff_opportunity_weekly (some rows have no `player_id`),
+  ff_opportunity_pbp_pass (two duplicated 2013 plays, see its `todo`),
+  ff_rankings (one scrape stored twice) and trades (several rows per trade).
+- **ff_opportunity** is three tables, one per `stat_type` of
+  `nflreadr::load_ff_opportunity()` (weekly, pbp_pass, pbp_rush), from the
+  `latest-data` release only (not `v1.0.0-data`). nflreadr's
+  `dictionary_ffopps.csv` described all three in one file; `migrate.R`
+  splits it by its `Dataframe` column.
+- **Player and team stats** are split the same way by nflreadr's
+  `summary_level`: `_week` (one row per game) and `_reg` (regular season
+  totals, which drop `week`, `game_id` and `opponent_team` and add `games`).
+  The `post` and `reg+post` levels aren't described yet.
 
 ## data-dict
 
@@ -138,8 +171,36 @@ relationships (`draft` adds none), and ranges over all seasons.
   rosters' `birth_date` profile as a number, and
   [#274](https://github.com/tidyverse/data-dict/issues/274) (narrow integer
   histograms put the two smallest values in one bin, e.g. pbp `week`).
+  `draft -o` into an existing file with `relationships` puts the new tables
+  after the `relationships:` line (not reported yet).
 - `render` has no theming yet; brand.yml support is planned in
   [#196](https://github.com/tidyverse/data-dict/issues/196).
+
+## Upstream data problems
+
+The `todo`s hold the details; these are the issues they link to. After an
+upstream fix and rebuild, run `scripts/data.sh <tables>` and check the data
+before dropping a `todo` (nflfastR#675 was fixed this way: the player stats
+got their keys).
+
+- [ffopportunity#28](https://github.com/ffverse/ffopportunity/issues/28):
+  the `latest-data` files of older seasons are never rebuilt, so 2006-2022
+  `yards_after_catch` still holds `xpass` (#19 was fixed from 2023), 2013 has
+  duplicated plays (#23) and IDs and plays are stale.
+  [ffopportunity#24](https://github.com/ffverse/ffopportunity/issues/24):
+  `implied_total` is wrong for home teams.
+- [nflfastR#677](https://github.com/nflverse/nflfastR/issues/677): season
+  `target_share` and `air_yards_share` use the first team's totals for
+  players who changed teams.
+  [nflfastR#526](https://github.com/nflverse/nflfastR/issues/526): targets
+  (stat 115) are missing in the raw play stats of 2003-2008, which also
+  leaves receiving air yards at 0 in 2006-2008. Air yards before 2006 are
+  scraps (pbp has none).
+- [dynastyprocess/data#89](https://github.com/dynastyprocess/data/issues/89):
+  parquet for `db_playerids`, empty ownership and ID columns since
+  2024-08-16, and the 2020-01-04 scrape stored twice in `db_fpecr`.
+- [nflverse-players#57](https://github.com/nflverse/nflverse-players/issues/57):
+  IDs that players doesn't have.
 
 ## Not done yet
 

@@ -25,7 +25,9 @@ datasets <- c(
   espn_qbr = "dictionary_espn_qbr.csv",
   ff_playerids = "dictionary_ff_playerids.csv",
   ff_rankings = "dictionary_ff_rankings.csv",
-  ff_opportunity = "dictionary_ffopps.csv",
+  ff_opportunity_weekly = "dictionary_ffopps.csv",
+  ff_opportunity_pbp_pass = "dictionary_ffopps.csv",
+  ff_opportunity_pbp_rush = "dictionary_ffopps.csv",
   ftn_charting = "dictionary_ftn_charting.csv",
   injuries = "dictionary_injuries.csv",
   ngs_passing = "dictionary_nextgenstats.csv",
@@ -34,11 +36,20 @@ datasets <- c(
   officials = "dictionary_officials.csv",
   participation = "dictionary_participation.csv",
   pfr_passing = "dictionary_pfr_passing.csv",
-  player_stats = "dictionary_player_stats.json",
-  team_stats = "dictionary_team_stats.json",
+  player_stats_week = "dictionary_player_stats.json",
+  player_stats_reg = "dictionary_player_stats.json",
+  team_stats_week = "dictionary_team_stats.json",
+  team_stats_reg = "dictionary_team_stats.json",
   schedules = "dictionary_schedules.csv",
   snap_counts = "dictionary_snap_counts.csv",
   trades = "dictionary_trades.csv"
+)
+# dictionary_ffopps.csv describes the three ffopportunity datasets in one file;
+# its `dataframe` column says which ones each field belongs to.
+subsets <- c(
+  ff_opportunity_weekly = "weekly",
+  ff_opportunity_pbp_pass = "pbp_pass",
+  ff_opportunity_pbp_rush = "pbp_rush"
 )
 # dictionary_roster_status.csv isn't a dataset: it labels the codes in
 # rosters' `status` column, so it's an enum there.
@@ -46,7 +57,7 @@ datasets <- c(
 old_url <- "https://raw.githubusercontent.com/nflverse/nflreadr/main/data-raw/"
 dict_path <- "data-dict.yaml"
 
-read_old <- function(file) {
+read_old <- function(file, subset = NA) {
   url <- paste0(old_url, file)
   if (grepl("\\.json$", file)) {
     d <- jsonlite::fromJSON(url)
@@ -58,6 +69,10 @@ read_old <- function(file) {
   }
   names(d) <- tolower(names(d))
   names(d)[names(d) == "field_name"] <- "field"  # ftn_charting
+  if (!is.na(subset)) {
+    keep <- vapply(strsplit(d$dataframe, ",\\s*"), function(x) subset %in% trimws(x), TRUE)
+    d <- d[keep, ]
+  }
   # nflreadr writes nested fields as parent$child; data-dict uses parent.child
   stats::setNames(trimws(d$description), gsub("$", ".", trimws(d$field), fixed = TRUE))
 }
@@ -81,7 +96,7 @@ migrate_table <- function(lines, name, old_file) {
   }
   end <- c(starts[starts > i], length(lines) + 1)[1] - 1
   tbl <- lines[i:end]
-  old <- read_old(old_file)
+  old <- read_old(old_file, subsets[name])
 
   # Split the table into its header and one block of lines per column
   col_rows <- grep(column_start, tbl)
