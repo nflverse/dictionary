@@ -6080,24 +6080,13 @@ tables:
         description: >-
           hash the ball was place(L = left, M = middle, R = right)
         type: string
-        examples: ["0", L, M, R]
-        todo: |
-          - "0" since 2023 is how FTN sends NULL (2022 has NA).
-            https://github.com/nflverse/nflverse-ftn/pull/14 turns it into NA:
-            drop "0" from the examples once the FTN data is rebuilt.
-          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+        examples: [L, M, R]
       - name: qb_location
         description: >-
           pre-snap position of quarterback(U = under center, S = shotgun, P =
           pistol)
         type: string
-        examples: ["0", P, S, U]
-        todo: |
-          - "0" since 2023 is how FTN sends NULL (2022 has NA), and one 2022
-            row has " S". https://github.com/nflverse/nflverse-ftn/pull/14
-            turns "0" into NA and trims: drop "0" from the examples once the
-            FTN data is rebuilt.
-          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+        examples: [P, S, U]
       - name: n_offense_backfield
         description: >-
           number of players in the backfield at the snap
@@ -6152,13 +6141,7 @@ tables:
           drill (throw made after the play broke down). NA if no read was
           charted, e.g. on runs and sacks
         type: string
-        examples: ["0", "1", "2", CHK, DES, SD]
-        todo: |
-          - "0" since 2023 is how FTN sends NULL (2022 has NA), and one 2022
-            row has " CHK". https://github.com/nflverse/nflverse-ftn/pull/14
-            turns "0" into NA and trims: drop "0" from the examples once the
-            FTN data is rebuilt.
-          - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+        examples: ["1", "2", CHK, DES, SD]
       - name: is_catchable_ball
         description: >-
           catchable ball(defined by throws that are generally on target that
