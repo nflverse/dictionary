@@ -203,9 +203,11 @@ player stats got their keys, then correct season shares).
   parquet for `db_playerids`, empty ownership and ID columns since
   2024-08-16, and the 2020-01-04 scrape stored twice in `db_fpecr`.
 - [nflverse-players#57](https://github.com/nflverse/nflverse-players/issues/57):
-  IDs that players doesn't have. players covers only people who made an NFL
-  roster (the relationships describe those out of scope); the `todo`s keep
-  the PFR IDs it fails to match and IDs that are wrong in the other tables.
+  IDs that players doesn't have. Closed: players now matches the rostered
+  players' PFR IDs, and covers only people who made an NFL roster (the
+  relationships describe those out of scope). The `todo`s keep the IDs that
+  are wrong in the other tables (contracts, combine, draft_picks,
+  ff_playerids, trades), which those datasets have to fix.
 
 ## Not done yet
 
