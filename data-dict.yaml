@@ -2376,6 +2376,12 @@ tables:
       information such as birth date, college and draft position. The nflverse's
       single source of truth for player IDs, maintained in
       [nflverse-players](https://github.com/nflverse/nflverse-players).
+      Covers everyone on an NFL roster: the NFL's rosters from 1974 onwards
+      and those of `load_rosters()` from 1999 onwards. People who never made
+      a roster (prospects, players who only signed a contract) are out of
+      scope, so contracts, combine, draft_picks, ff_playerids and trades have
+      player IDs that players doesn't
+      ([nflverse-players#57](https://github.com/nflverse/nflverse-players/issues/57)).
     source:
       parquet: data/players.parquet
     columns:
@@ -11418,9 +11424,16 @@ relationships:
     cardinality: many-to-one
   - join: contracts.gsis_id = players.gsis_id
     cardinality: many-to-one
+    description: >-
+      463 gsis_ids (507 rows) aren't in players, so validate-data fails on
+      this key. They belong to people who never made an NFL roster (mostly
+      camp players), whom players doesn't cover, e.g. 00-0031086 (Tajh Boyd),
+      00-0040280 (Ethan Garbers).
     todo: |
-      - 467 gsis_ids (513 rows, 2026 data) aren't in players, e.g. 00-0031086
-        (Tajh Boyd), 00-0040280 (Ethan Garbers). Add them to players?
+      - 4 values aren't GSIS IDs (OverTheCap data errors): 57431 (Marcus
+        Riley), 57656 (Tomari Fox), 57681 (David White Jr.) and 63394
+        (Jai'Onte McMillan). The first three are in players as 00-0039286,
+        00-0039537 and 00-0039562, without `otc_id`.
       - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: depth_charts.gsis_id = players.gsis_id
     cardinality: many-to-one
@@ -11438,10 +11451,10 @@ relationships:
     cardinality: many-to-one
   - join: ff_playerids.gsis_id = players.gsis_id
     cardinality: many-to-one
-    todo: |
-      - 3 gsis_ids aren't in players: 00-0036470 (Micah Simon), 00-0035546
-        (LJ Scott), 00-0035387 (Nico Evans). Add them to players?
-      - Reported in https://github.com/nflverse/nflverse-players/issues/57.
+    description: >-
+      3 gsis_ids aren't in players: 00-0036470 (Micah Simon), 00-0035546
+      (LJ Scott) and 00-0035387 (Nico Evans) never made an NFL roster, and
+      players doesn't cover them.
   - join: injuries.gsis_id = players.gsis_id
     cardinality: many-to-one
   - join: ngs_passing.player_gsis_id = players.gsis_id
@@ -11463,25 +11476,42 @@ relationships:
     description: >-
       Not checked by validate-data: a `foreign_key` can only reference the
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+      242 pfr_ids aren't in players. 206 of them are prospects who never
+      made an NFL roster (e.g. TaylCh04), whom players doesn't cover.
     todo: |
-      - 242 pfr_ids aren't in players, e.g. BabeBi00, TaylCh04 (prospects who
-        never played?)
+      - 32 pfr_ids look like players in players that have no `pfr_id`: the
+        name differs (BabeBi00 is Bill Baber on PFR, Billy Baber in players)
+        or PFR has several players of that name (DaviTi00, DaviTi01).
+        nflverse-players should match them.
+      - 4 aren't PFR IDs anymore: WillDh00, BrowTo02, JackLa01, WarrMi00.
       - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: draft_picks.pfr_player_id = players.pfr_id
     cardinality: many-to-one
     description: >-
       Not checked by validate-data: a `foreign_key` can only reference the
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+      79 pfr_player_ids aren't in players. 14 of them are draft picks who
+      never made an NFL roster (e.g. BoydTa00), whom players doesn't cover.
     todo: |
-      - 79 pfr_player_ids aren't in players, e.g. PankIr20, HeatJo20.
+      - 64 pfr_player_ids look like players in players that have no
+        `pfr_id`, mostly from the 1980s and 1990s: the first name differs
+        (PankIr20 is Irv Pankey on PFR, Irvin Pankey in players) or two
+        players of the same name were drafted the same year (Chad Brown,
+        BrowCh04 and BrowCh20, 1993). nflverse-players should match them.
+      - ShulMi0c isn't a PFR ID.
       - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: ff_playerids.pfr_id = players.pfr_id
     cardinality: many-to-one
     description: >-
       Not checked by validate-data: a `foreign_key` can only reference the
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+      24 pfr_ids aren't in players. 12 of them belong to players who never
+      made an NFL roster (e.g. McDoCo00), whom players doesn't cover.
     todo: |
-      - 24 pfr_ids aren't in players, e.g. McDoCo00, HarrDe11.
+      - 11 pfr_ids look like players in players that have no `pfr_id`, e.g.
+        IngrJa20 (Jake Ingram on PFR, Jacob Ingram in players).
+        nflverse-players should match them.
+      - HarrDe11 isn't a PFR ID anymore.
       - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: pfr_passing.pfr_id = players.pfr_id
     cardinality: many-to-one
@@ -11503,8 +11533,16 @@ relationships:
     description: >-
       Not checked by validate-data: a `foreign_key` can only reference the
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+      17 pfr_ids aren't in players. 5 of them belong to players who never
+      made an NFL roster (e.g. SassBu00), whom players doesn't cover.
     todo: |
-      - 17 pfr_ids aren't in players, e.g. StinJo20, GWa20.
+      - 4 pfr_ids look like players in players that have no `pfr_id`:
+        StinJo20, CollJa20, GoddJo20, IngrJa20 (Jon Stinchcomb on PFR,
+        Jonathan Stinchcomb in players). nflverse-players should match them.
+      - 8 are wrong in trades: GWa20, HDa00, LeweiGr01 and WillDa010 aren't
+        PFR IDs, and LeviLa00, MeinQu00, RoseEr00 and UdohOl00 aren't PFR IDs
+        anymore. players has, e.g., MeinQu02 for Quinn Meinerz and RoweEr00
+        for Eric Rowe.
       - Reported in https://github.com/nflverse/nflverse-players/issues/57.
   - join: pbp.game_id = schedules.game_id
     cardinality: many-to-one

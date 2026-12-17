@@ -107,8 +107,9 @@ scripts/todos.sh                       # _site/todos.html
 Validate rules on the latest season (`--latest`): older seasons have known
 quirks the rules don't hold for (e.g. empty `play_type` in 2001, column types
 that change across rosters seasons). On the latest season `validate-data`
-fails only on known data problems: GSIS IDs in contracts that players doesn't
-have, and ff_playerids, which is waiting for parquet.
+fails only on known data problems: GSIS IDs in contracts of people who never
+made a roster (players doesn't cover them), and ff_playerids, which is
+waiting for parquet.
 
 To add a table: add it to `scripts/data.sh` and `scripts/migrate.R`, run
 `scripts/data.sh --latest <table>` and `data-dict draft data/<table>.parquet
@@ -202,7 +203,9 @@ player stats got their keys, then correct season shares).
   parquet for `db_playerids`, empty ownership and ID columns since
   2024-08-16, and the 2020-01-04 scrape stored twice in `db_fpecr`.
 - [nflverse-players#57](https://github.com/nflverse/nflverse-players/issues/57):
-  IDs that players doesn't have.
+  IDs that players doesn't have. players covers only people who made an NFL
+  roster (the relationships describe those out of scope); the `todo`s keep
+  the PFR IDs it fails to match and IDs that are wrong in the other tables.
 
 ## Not done yet
 
