@@ -2113,13 +2113,7 @@ tables:
           What type of ground the game was played on. (Source:
           Pro-Football-Reference)
         type: string
-        examples: ["", astroturf, fieldturf, grass, matrixturf, sportturf]
-        todo: |
-          - Has "grass " with a trailing space (2021) besides "grass", and ""
-            for 187 games since 2022. Fixed in the schedules release (NA for "",
-            trimmed), but pbp takes it from nflreadr's `load_schedules()`,
-            which still reads nfldata's `data/games.rds`. Once it reads the
-            release, rebuild pbp 2021 onwards.
+        examples: [astroturf, fieldturf, grass, matrixturf, sportturf]
       - name: temp
         description: >-
           The temperature at the stadium only for 'roof' = 'outdoors' or
