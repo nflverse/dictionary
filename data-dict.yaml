@@ -6078,13 +6078,14 @@ tables:
         examples: [103, 1419, 2417, 3680, 5002]
       - name: starting_hash
         description: >-
-          hash the ball was place(L = left, M = middle, R = right)
+          hash the ball was placed on (L = left, M = middle, R = right). NA
+          if not charted
         type: string
         examples: [L, M, R]
       - name: qb_location
         description: >-
-          pre-snap position of quarterback(U = under center, S = shotgun, P =
-          pistol)
+          pre-snap position of quarterback (U = under center, S = shotgun, P =
+          pistol). NA if not charted
         type: string
         examples: [P, S, U]
       - name: n_offense_backfield
