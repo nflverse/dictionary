@@ -6155,6 +6155,13 @@ tables:
           - Values with a leading space (" CHK") and "0" since 2023. Clean up
             upstream?
           - Reported in https://github.com/nflverse/nflverse-ftn/issues/13.
+          - The description's numeric codes look wrong. "0" isn't the primary
+            read but the 2023+ form of 2022's NA (no read charted, mostly
+            runs and sacks: 688 of 81,681 "0" rows are targeted passes), and
+            "1" is about 55% of targets in every season, so likely the first
+            read. Rewrite it once nflverse-ftn#14 turns "0" into NA and the
+            data is rebuilt; FTN hasn't confirmed what "1" and "2" mean.
+          - Discussed in https://github.com/nflverse/nflreadr/issues/325.
       - name: is_catchable_ball
         description: >-
           catchable ball(defined by throws that are generally on target that
