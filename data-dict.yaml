@@ -6201,13 +6201,16 @@ tables:
 
   - name: injuries
     description: >-
-      Weekly injury reports, one row per player and week, 2009 onwards: report
-      status and practice participation.
+      Weekly injury reports, one row per player, team and week, 2009 onwards:
+      report status and practice participation. A player traded during a week
+      can have a row for each team. Two players have two rows in 2024 week 15
+      because their status changed on game day (Cade Stover and Tyler Conklin,
+      Questionable the night before, then Out): both versions are kept, and
+      the newer one has the later `date_modified`. So season + week + team +
+      gsis_id is no key, and `date_modified` can't complete it because it's
+      empty from 2025.
     source:
       parquet: data/injuries.parquet
-    todo: |
-      - No key: season + week + team + gsis_id is unique except for 2 duplicate
-        rows.
     columns:
       - name: season
         description: >-
@@ -6321,6 +6324,14 @@ tables:
           - Did Not Participate In Practice
           - Full Participation in Practice
           - Limited Participation in Practice
+      - name: date_modified
+        description: >-
+          When the player's report was last modified. Tells which of two rows
+          of a player and week is the newer one. Empty from 2025 (the files
+          have no such column) and on all but 17 rows of 2009.
+        type: datetime
+        time_zone: UTC
+        range: [2010-01-01T09:23:14, 2025-02-07T20:32:07]
 
   - name: ngs_passing
     description: >-
