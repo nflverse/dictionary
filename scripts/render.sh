@@ -78,6 +78,9 @@ jq -c "$nochart"'
 } > "$tmp/page"
 mv "$tmp/page" "$out"
 
+# The look and the menu of nflverse.com
+"$root/scripts/theme.sh" "$out"
+
 dropped="$(jq "$nochart"'
   [.tables[] | .rows as $rows | .columns[]
    | select(.profile != null and nochart($rows))] | length

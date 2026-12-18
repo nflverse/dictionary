@@ -46,6 +46,9 @@ all covered seasons.
   rule is at the top of the script).
 - `scripts/todos.sh`: writes every `todo` to `_site/todos.html`, grouped
   by table, with links to the dictionary page and the upstream issues.
+- `theme/`, `scripts/theme.sh`: the look and the menu of the hub
+  ([nflverse.github.io](https://github.com/nflverse/nflverse.github.io)), added
+  to both pages after rendering.
 - `scripts/migrate.R`: copies column descriptions from nflreadr's old
   dictionaries into a drafted table (used when adding a table).
 - `.github/workflows/site.yaml`: builds and deploys the site.
@@ -184,7 +187,8 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
   histograms put the two smallest values in one bin, e.g. pbp `week`).
   `draft -o` into an existing file with `relationships` puts the new tables
   after the `relationships:` line (not reported yet).
-- `render` has no theming yet; brand.yml support is planned in
+- `render` has no theming yet, so `theme/head.html` overrides the page's CSS
+  variables; brand.yml support is planned in
   [#196](https://github.com/tidyverse/data-dict/issues/196).
 
 ## Upstream data problems
@@ -224,6 +228,7 @@ player stats got their keys, then correct season shares).
 - **Packages:** nflreadr and nflreadpy should read this repo's
   `data-dict export-spec` JSON instead of their own dictionary files, with the
   CLI version pinned and a test that parses the export.
-- **Hub:** nflverse.com becomes a Quarto hub in `nflverse/nflverse.github.io`;
-  its Data page links here. Then this site is served at
-  `nflverse.com/dictionary/` with no change here.
+- **Hub:** the hub is live at <https://nflverse.github.io/> and its Data page
+  links here. Once nflverse.com points to it, this site is served at
+  `nflverse.com/dictionary/` with no change here. The menu in `theme/nav.html`
+  is a copy of the hub's: change both.
