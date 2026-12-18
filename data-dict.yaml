@@ -2615,12 +2615,14 @@ tables:
         examples: [ARI, DAL, LA, NYG, WAS]
       - name: status
         description: >-
-          Roster status: describes things like Active, Inactive, Injured
-          Reserve, Practice Squad etc
+          Roster status in the player's last season: describes things like
+          Active, Inactive, Injured Reserve, Practice Squad etc. Splits the
+          reserve list into several codes (PUP, RLS, RSN, RSR, SUS), where
+          `rosters.status` is just RES since 2021.
         type: enum
         values:
           ACT: "On the active roster"
-          EXE: "On the comissioner's exempt list"
+          EXE: "On the commissioner's exempt list"
           DEV: "On the practice squad"
           CUT: "Cut from the team's roster"
           E14: "On the roster as an exempt international player. See https://www.nfl.com/news/what-is-the-international-player-pathway for details"
@@ -2630,8 +2632,9 @@ tables:
           RES: "On the reserve list"
           RET: "On the retired from football list"
           RFA: "Rarely used, tends to indicate a cut player who is a restricted free agent."
-          RSN: "Rarely used, tends to indicate a player is on the non-football injured reserve list"
-          RSR: "Rarely used, tends to indicate a player released from being on the injured reserve list"
+          RLS: "On the reserve list because the player left the squad (Reserve/Left Squad). Rarely used"
+          RSN: "On the reserve list with a non-football injury or illness"
+          RSR: "On injured reserve, in most cases designated for return"
           SUS: "Player is suspended from the NFL"
           TRC: "Player has been released from the practice squad"
           TRD: "Player has been released from the practice squad"
@@ -2645,7 +2648,8 @@ tables:
         examples: [A02, EXE, RET, SUS, UFA]
       - name: ngs_status_short_description
         description: >-
-          Next Gen Stats status description
+          Next Gen Stats status description, the short label of the codes in
+          `rosters.status_description_abbr` (listed there)
         type: string
         examples: [Active, PS/Pro, R/I; NOT 90, R/NFIN; Not 90, Waivers/No Rec.]
       - name: years_of_experience
@@ -2727,13 +2731,17 @@ tables:
       - name: status
         description: >-
           Roster status: describes things like Active, Inactive, Injured
-          Reserve, Practice Squad etc
+          Reserve, Practice Squad etc. Since 2021, (almost) all players on a
+          reserve list are RES, and `status_description_abbr` says which list
+          it is. Until 2020, some of them have their own code (PUP, RSN, RSR,
+          SUS).
         type: enum
         values:
           ACT: "On the active roster"
-          EXE: "On the comissioner's exempt list"
+          EXE: "On the commissioner's exempt list"
           DEV: "On the practice squad"
           CUT: "Cut from the team's roster"
+          E01: "Exempt because the player left the squad. Rarely used, only in weekly rosters"
           E14: "On the roster as an exempt international player. See https://www.nfl.com/news/what-is-the-international-player-pathway for details"
           INA: "Under contract but not on the active roster, inactive"
           NWT: "Rarely used, tends to indicate a waived player"
@@ -2741,8 +2749,8 @@ tables:
           RES: "On the reserve list"
           RET: "On the retired from football list"
           RFA: "Rarely used, tends to indicate a cut player who is a restricted free agent."
-          RSN: "Rarely used, tends to indicate a player is on the non-football injured reserve list"
-          RSR: "Rarely used, tends to indicate a player released from being on the injured reserve list"
+          RSN: "On the reserve list with a non-football injury or illness"
+          RSR: "On injured reserve, in most cases designated for return"
           SUS: "Player is suspended from the NFL"
           TRC: "Player has been released from the practice squad"
           TRD: "Player has been released from the practice squad"
@@ -2887,8 +2895,31 @@ tables:
           - "CON"
           - "SB"
       - name: status_description_abbr
-        description: >-
-          A code corresponding to a particular NFL status.
+        description: |-
+          A code for the detailed NFL status, e.g. which reserve list a player
+          with `status` RES is on. These are the labels that Next Gen Stats
+          has for the codes (R is reserve, PS practice squad, NFIN and NFIL
+          non-football injury and illness, DFR designated for return):
+
+          - Active and inactive: `A01` Active, `A02` Active/PUP,
+            `A03` Active/NFIN, `I01` Inactive, `I02` Inactive/3rd QB.
+          - Exempt: `E01` Ex/Left Squad, `E02` Ex/Comm. Perm.,
+            `E14` Ex/Internat.
+          - Practice squad: `P01` Practice Squad, `P02` Prac Sq.; Inj,
+            `P03` Int'l PSquad, `P04` PS; Com Susp, `P06` PS; Exc,
+            `P07` PS; Vet, `P09` PS; COVID19, `P10` PS/Pro, `P11` PS/Exc-Pro,
+            `P12` PS/Vet Pro, `P14` PS; Inj/Pro.
+          - Reserve: `R01` R/Injured, `R02` R/Retired, `R03` R/DNR,
+            `R04` R/PUP, `R05` R/NFIN, `R06` R/Left Squad,
+            `R09` R/Drft; Unsign, `R23` Reserve/Future, `R27` R/NFIL,
+            `R30` R/Com Sus-1 Yr, `R33` R/Club Susp., `R34` R/I-W/I; Not 90,
+            `R36` R/I; NOT 90, `R40` R/Susp < 1Yr, `R42` R/NFIN; Not 90,
+            `R47` R/NFIN; DFR, `R48` R/Injured; DFR, `R49` R/NFIL; DFR,
+            `R59` R/COVID-19, `R62` R/OptOut.
+          - Waived, free agents: `F01` Free Agent, `F12` FA Susp-1 Yr,
+            `W03` Waivers/No Rec., `W04` Waivers/Injured.
+
+          I05, P13 and R52 are rare and have no label.
         type: string
         examples: [A01, P01, P07, R05, W03]
       - name: football_name
