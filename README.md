@@ -48,7 +48,8 @@ all covered seasons.
   by table, with links to the dictionary page and the upstream issues.
 - `theme/`, `scripts/theme.sh`: the look and the menu of the hub
   ([nflverse.github.io](https://github.com/nflverse/nflverse.github.io)), added
-  to both pages after rendering.
+  to both pages after rendering. The fonts are in `theme/fonts/`, so that
+  browsers don't load them from Google.
 - `scripts/migrate.R`: copies column descriptions from nflreadr's old
   dictionaries into a drafted table (used when adding a table).
 - `.github/workflows/site.yaml`: builds and deploys the site.
