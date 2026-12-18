@@ -1,0 +1,103 @@
+<!-- The look of nflverse.com, added by scripts/theme.sh -->
+<meta name="description" content="Every table and column of the nflverse data, with types, examples and value ranges.">
+<meta property="og:site_name" content="nflverse">
+<meta property="og:title" content="nflverse data dictionary">
+<meta property="og:description" content="Every table and column of the nflverse data, with types, examples and value ranges.">
+<meta property="og:image" content="https://nflverse.github.io/images/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600;700&family=Kanit:wght@400;500&display=swap">
+<script>
+// Light or dark is one choice for the hub and the dictionary: both are on the same
+// address. Quarto (the hub) saves "alternate" for dark, data-dict "dark".
+(() => {
+  const root = document.documentElement;
+  try {
+    const hub = localStorage.getItem("quarto-color-scheme");
+    if (hub) root.dataset.theme = hub === "alternate" ? "dark" : "light";
+    new MutationObserver(() => {
+      const dark = root.dataset.theme === "dark";
+      localStorage.setItem("quarto-color-scheme", dark ? "alternate" : "default");
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch {} // storage can be refused
+})();
+</script>
+<style>
+/* The hub's colours and fonts for data-dict's variables (and for todos.html, which
+   only has these) */
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#1b2333, #e6ebf5);
+  --ink-soft: light-dark(#586278, #a3afc6);
+  --ink-faint: light-dark(#66708a, #8f9cb6);
+  --background: light-dark(#ffffff, #0d1322);
+  --paper: light-dark(#f7f9fd, #161f35);
+  --float: light-dark(#ffffff, #1c2743);
+  --rule: light-dark(#dde3ef, #2d3954);
+  --row-line: light-dark(#e6ebf5, #27324b);
+  --chip: light-dark(#e9eefa, #1f2b47);
+  --grid-dot: light-dark(#d3dbea, #27324b);
+  --scroll-thumb: light-dark(#c5cede, #3a486a);
+  --blue: #4d78f0;
+  --accent1: light-dark(#2b51cc, #8fb0ff);
+  --font-sans: Figtree, system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
+  --font-head: Kanit, var(--font-sans);
+  --bar: 61px;
+}
+:root[data-theme="light"] { color-scheme: only light; }
+:root[data-theme="dark"] { color-scheme: only dark; }
+html { scroll-padding-top: calc(var(--bar) + 14px); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+input, select, button { font-family: inherit; }
+body {
+  background: var(--background) radial-gradient(48rem 20rem at 50% 0, light-dark(transparent, rgba(48, 98, 255, .22)), transparent 70%) no-repeat;
+}
+/* Same left edge as the hub */
+main { max-width: 1201px; margin: 0 auto; padding: 48px 33px 90px; }
+h1 { font-family: var(--font-head); font-weight: 500; font-variant-ligatures: no-common-ligatures; }
+.col-name { overflow-wrap: anywhere; } /* long names on phones */
+.pagehead h1 { color: var(--ink); font-size: 2.6rem; font-weight: 500; line-height: 1.2; }
+.tnav { top: calc(var(--bar) + 14px); max-height: calc(100vh - var(--bar) - 28px); }
+
+.hub-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 30px;
+  background: #090e1a;
+  border-bottom: 1px solid #27324b;
+  font: 500 1.115rem/1 var(--font-sans);
+}
+.hub-bar a { color: #eef2fa; text-decoration: none; }
+.hub-bar a:hover { color: #ffffff; }
+.hub-bar a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; }
+.hub-brand { display: flex; align-items: center; gap: 8px; font: 400 1.49rem/1 var(--font-head); font-variant-ligatures: no-common-ligatures; }
+.hub-bar nav { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.hub-bar nav a { display: flex; align-items: center; flex: none; height: 46px; padding: 0 10px; }
+.hub-bar nav a:hover, .hub-bar nav a.active { box-shadow: inset 0 -3px 0 #4d8dff; }
+/* data-dict's own light/dark button: the switch is in the bar */
+#theme-toggle { display: none; }
+.hub-icons { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.hub-icons a, .hub-icons button { display: flex; padding: 8px; border: 0; background: none; color: #eef2fa; cursor: pointer; }
+.hub-icons svg { width: 19px; height: 19px; }
+.hub-icons button:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; border-radius: 4px; }
+/* An opacity of 0 or 1 that follows light-dark() needs a colour, so two colours do */
+.hub-icons .off { color: light-dark(#eef2fa, transparent); }
+.hub-icons .on { color: light-dark(transparent, #eef2fa); margin-left: -19px; }
+@media (max-width: 720px) {
+  :root { --bar: 101px; }
+  main { padding: 26px 26px 60px; }
+  .pagehead h1 { font-size: 2.2rem; }
+  .pagehead .chev:empty { display: none; }
+  .hub-bar { flex-wrap: wrap; gap: 0; padding: 0 16px; }
+  .hub-brand { height: 58px; }
+  .hub-bar nav { order: 1; width: 100%; height: 42px; gap: 2px; }
+  .hub-bar nav a { height: 42px; }
+}
+</style>

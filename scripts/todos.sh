@@ -41,23 +41,22 @@ echo "$spec" | jq -r '
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
 <title>Open todos · nflverse data dictionary</title>
 <style>
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
-  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
-  .lead { color: #555; margin-top: 0; }
+  body { margin: 0; color: var(--ink); font: 1.05rem/1.55 var(--font-sans); }
+  main > * { max-width: 50rem; }
+  h1 { font-size: 2.6rem; line-height: 1.2; margin: .5rem 0 .25rem; }
+  h2 { font-size: 1.3rem; font-weight: 600; margin: 2.2rem 0 .5rem; }
+  .lead { color: var(--ink-soft); margin-top: 0; }
+  code { font-family: var(--font-mono); font-size: .9em; }
   ul.todos { list-style: none; padding: 0; }
-  ul.todos > li { border-left: 3px solid #d0d7de; padding: .25rem 0 .25rem .9rem; margin: .75rem 0; }
+  ul.todos > li { border-left: 3px solid var(--rule); padding: .25rem 0 .25rem .9rem; margin: .75rem 0; }
   ul.todos ul { margin: .25rem 0; padding-left: 1.2rem; }
   a.where { font-weight: 600; text-decoration: none; }
-  a { color: #0b5cad; overflow-wrap: anywhere; }
-  @media (prefers-color-scheme: dark) {
-    body { background: #111; color: #e6e6e6; } .lead { color: #aaa; }
-    ul.todos > li { border-color: #444; } a { color: #6cb6ff; }
-  }
+  main a { color: var(--accent1); overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
-<p><a href=\"index.html\">← nflverse data dictionary</a></p>
+<main>
+<p><a href=\"index.html\">← Data dictionary</a></p>
 <h1>Open todos</h1>
 <p class=\"lead\">\($todos | length) open questions about the data, from the <code>todo</code>s in
 <a href=\"https://github.com/nflverse/dictionary/blob/main/data-dict.yaml\">data-dict.yaml</a>.
@@ -66,7 +65,9 @@ Each links to its place in the dictionary and to the upstream issue, where one i
      | map(. as $n | "<h2 id=\"\($n)\"><a href=\"index.html#\($n)\">\($n)</a></h2>\n<ul class=\"todos\">\n"
          + ([$todos[] | select(.table == $n) | .html] | join("\n")) + "\n</ul>")
      | join("\n"))
-  + "\n</body>\n</html>"
+  + "\n</main>\n</body>\n</html>"
 ' > "$out"
+
+"$root/scripts/theme.sh" "$out"
 
 echo "wrote $out ($(grep -c '<li><a class="where"' "$out") todos)"
