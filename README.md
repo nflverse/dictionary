@@ -2,7 +2,7 @@
 
 One data dictionary for the nflverse datasets, written in
 [data-dict.yaml](https://data-dict.tidyverse.org) and published at
-<https://nflverse.github.io/dictionary/> (later `nflverse.com/dictionary/`).
+<https://nflverse.com/dictionary/>.
 
 It replaces the CSV and JSON dictionaries in
 [`nflreadr/data-raw`](https://github.com/nflverse/nflreadr/tree/main/data-raw):
@@ -30,7 +30,7 @@ team_stats_week, team_stats_reg, schedules, snap_counts and trades. For each:
 - `todo`s for open questions about the data itself (IDs missing from players,
   dirty values, tables without a clean key). data-dict reports each as an S31
   warning; that list is the remaining work. All of them are on one page,
-  [todos.html](https://nflverse.github.io/dictionary/todos.html), linked
+  [todos.html](https://nflverse.com/dictionary/todos.html), linked
   from the dictionary's description.
 
 The page shows each table's row count and value profiles from the data of
@@ -229,7 +229,7 @@ player stats got their keys, then correct season shares).
 - **Packages:** nflreadr and nflreadpy should read this repo's
   `data-dict export-spec` JSON instead of their own dictionary files, with the
   CLI version pinned and a test that parses the export.
-- **Hub:** the hub is live at <https://nflverse.github.io/> and its Data page
-  links here. Once nflverse.com points to it, this site is served at
-  `nflverse.com/dictionary/` with no change here. The menu in `theme/nav.html`
-  is a copy of the hub's: change both.
+- **Hub:** the hub is live at <https://nflverse.com/> and its Data page
+  links here. This site is served at `nflverse.com/dictionary/` because the hub
+  has the custom domain. The menu in `theme/nav.html` is a copy of the hub's:
+  change both.
