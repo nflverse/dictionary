@@ -11,12 +11,13 @@ any package release.
 
 ## What's in it
 
-`data-dict.yaml` describes 28 tables: pbp, players, rosters, combine,
+`data-dict.yaml` describes 29 tables: pbp, players, rosters, combine,
 contracts, depth_charts, draft_picks, espn_qbr, ff_playerids, ff_rankings,
 ff_opportunity_weekly, ff_opportunity_pbp_pass, ff_opportunity_pbp_rush,
 ftn_charting, injuries, ngs_passing, ngs_receiving, ngs_rushing, officials,
 participation, pfr_passing, player_stats_week, player_stats_reg,
-team_stats_week, team_stats_reg, schedules, snap_counts and trades. For each:
+team_stats_week, team_stats_reg, schedules, snap_counts, trades and
+transactions. For each:
 
 - a description with the grain (what a row is, with its key), the seasons
   covered and the source;
@@ -24,9 +25,10 @@ team_stats_week, team_stats_reg, schedules, snap_counts and trades. For each:
   `quantity`) with units where known, enums for fixed sets of values, ranges
   over all covered seasons;
 - primary keys where the data has a clean one, and relationships: player IDs
-  to `players.gsis_id` (checked), PFR IDs to `players.pfr_id` (documented
-  only, see below), game IDs to `schedules.game_id`, participation,
-  ftn_charting and the ff_opportunity pbp tables to pbp;
+  to `players.gsis_id` (checked), PFR IDs to `players.pfr_id` and the ESB IDs
+  of transactions to `players.esb_id` (documented only, see below), game IDs
+  to `schedules.game_id`, participation, ftn_charting and the ff_opportunity
+  pbp tables to pbp;
 - `todo`s for open questions about the data itself (IDs missing from players,
   dirty values, tables without a clean key). data-dict reports each as an S31
   warning; that list is the remaining work. All of them are on one page,
@@ -84,6 +86,7 @@ exceptions (`scripts/data.sh` sets them, the table descriptions say so):
   which the dictionary doesn't describe.
 - snap_counts starts in 2013: the 2012 file is empty (its data source
   moves next offseason).
+- transactions starts in 1990.
 - ff_rankings is `load_ff_rankings("all")`, the full history from
   `files/db_fpecr.parquet` on dynastyprocess/data's `master` branch (not a
   release: `scripts/data.sh` takes it with a `branch:master` tag and uses
@@ -152,13 +155,14 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
   types, results, roof, weekday). Growing or dirty sets stay strings.
 - **Keys.** Composite primary keys mark each column `primary_key` (e.g.
   `game_id` + `play_id` in pbp). A `foreign_key` can only reference a table's
-  primary key, so PFR IDs join `players.pfr_id` (`unique`) through
-  relationships without `foreign_key`: documented and drawn, but not
-  checked. Multi-column joins are checked one column at a time, not as a pair.
+  primary key, so PFR IDs join `players.pfr_id` (`unique`), and the ESB IDs of
+  transactions join `players.esb_id` (`unique`), through relationships without
+  `foreign_key`: documented and drawn, but not checked. Multi-column joins are checked one column at a time, not as a pair.
 - **No unique key:** contracts (several rows per player, by design),
   ff_opportunity_weekly (some rows have no `player_id`),
   ff_opportunity_pbp_pass (two duplicated 2013 plays, see its `todo`),
-  ff_rankings (one scrape stored twice) and trades (several rows per trade).
+  ff_rankings (one scrape stored twice), trades (several rows per trade) and
+  transactions (seven rows stored twice).
 - **ff_opportunity** is three tables, one per `stat_type` of
   `nflreadr::load_ff_opportunity()` (weekly, pbp_pass, pbp_rush), from the
   `latest-data` release only (not `v1.0.0-data`). nflreadr's
@@ -183,7 +187,7 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
   [#266](https://github.com/tidyverse/data-dict/issues/266) (dates written by
   DuckDB read as numbers; fix in
   [#267](https://github.com/tidyverse/data-dict/pull/267)), which makes
-  rosters' `birth_date` profile as a number, and
+  rosters' `birth_date` and transactions' `date` profile as a number, and
   [#274](https://github.com/tidyverse/data-dict/issues/274) (narrow integer
   histograms put the two smallest values in one bin, e.g. pbp `week`).
   `draft -o` into an existing file with `relationships` puts the new tables
