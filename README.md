@@ -25,9 +25,10 @@ transactions. For each:
   `quantity`) with units where known, enums for fixed sets of values, ranges
   over all covered seasons;
 - primary keys where the data has a clean one, and relationships: player IDs
-  to `players.gsis_id` (checked), PFR IDs to `players.pfr_id` (documented
-  only, see below), game IDs to `schedules.game_id`, participation,
-  ftn_charting and the ff_opportunity pbp tables to pbp;
+  to `players.gsis_id` (checked), PFR IDs to `players.pfr_id` and the ESB IDs
+  of transactions to `players.esb_id` (documented only, see below), game IDs
+  to `schedules.game_id`, participation, ftn_charting and the ff_opportunity
+  pbp tables to pbp;
 - `todo`s for open questions about the data itself (IDs missing from players,
   dirty values, tables without a clean key). data-dict reports each as an S31
   warning; that list is the remaining work. All of them are on one page,
@@ -154,9 +155,9 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
   types, results, roof, weekday). Growing or dirty sets stay strings.
 - **Keys.** Composite primary keys mark each column `primary_key` (e.g.
   `game_id` + `play_id` in pbp). A `foreign_key` can only reference a table's
-  primary key, so PFR IDs join `players.pfr_id` (`unique`) through
-  relationships without `foreign_key`: documented and drawn, but not
-  checked. Multi-column joins are checked one column at a time, not as a pair.
+  primary key, so PFR IDs join `players.pfr_id` (`unique`), and the ESB IDs of
+  transactions join `players.esb_id` (`unique`), through relationships without
+  `foreign_key`: documented and drawn, but not checked. Multi-column joins are checked one column at a time, not as a pair.
 - **No unique key:** contracts (several rows per player, by design),
   ff_opportunity_weekly (some rows have no `player_id`),
   ff_opportunity_pbp_pass (two duplicated 2013 plays, see its `todo`),

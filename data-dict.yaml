@@ -2477,8 +2477,9 @@ tables:
         examples: ["", II, III, IV, Jr, Jr., Sindre, Sr., Williams]
       - name: esb_id
         description: >-
-          ESB ID of player
+          ESB ID of player. Missing for a few recent players.
         type: string
+        constraints: [unique]
         examples: [ADA584320, FLU079102, KIN407727, PAT433735, YOU525506]
       - name: nfl_id
         description: >-
@@ -11492,12 +11493,14 @@ tables:
       - name: gsis_id
         description: >-
           Game Stats and Info Service ID: the primary ID for play-by-play data.
-          Missing for some players of older seasons, use `esb_id` for them.
+          Joins the play-by-play data and stats. Missing for some players,
+          mostly before 2007.
         type: string
         examples: [00-0032954, 00-0035674, 00-0036568, 00-0037094, 00-0038096]
       - name: esb_id
         description: >-
-          Player ID for Elias Sports Bureau
+          Player ID for Elias Sports Bureau: the player ID of this table,
+          because it's never missing. Joins `players.esb_id`.
         type: string
         constraints: [required]
         examples: [FOR256596, LOP508807, PAS068486, SEU306003, TIL189606]
@@ -11686,13 +11689,6 @@ relationships:
     cardinality: many-to-one
   - join: schedules.home_qb_id = players.gsis_id
     cardinality: many-to-one
-  - join: transactions.gsis_id = players.gsis_id
-    cardinality: many-to-one
-    description: >-
-      Not checked by validate-data: 2,061 of the 21,851 gsis_ids aren't in
-      players, which covers only people who made an NFL roster. Joining
-      `esb_id` with `players.esb_id` finds 286 of the 1,712 players without a
-      gsis_id here.
   - join: combine.pfr_id = players.pfr_id
     cardinality: many-to-one
     description: >-
@@ -11760,6 +11756,14 @@ relationships:
         for Eric Rowe.
       - Listed in https://github.com/nflverse/nflverse-players/issues/57,
         closed as out of scope for players: trades has to fix them.
+  - join: transactions.esb_id = players.esb_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `esb_id` is only `unique`.
+      3,532 of the 23,563 esb_ids aren't in players, mostly people who never
+      made an NFL roster, whom players doesn't cover. Better than joining by
+      `gsis_id`, which is missing for 1,712 players here.
   - join: pbp.game_id = schedules.game_id
     cardinality: many-to-one
   - join: ff_opportunity_weekly.game_id = schedules.game_id
