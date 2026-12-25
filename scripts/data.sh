@@ -20,7 +20,7 @@ min_season=1999
 duckdb="${DUCKDB:-duckdb}"
 
 # table | repo | release tag | file name ({season} marks files split by season)
-# | first season, if later than $min_season
+# | first season, if not $min_season
 # A tag `branch:<name>` takes the file from that branch of the repo instead of
 # a release (file name = its path in the repo; no {season}).
 tables="
@@ -51,6 +51,7 @@ team_stats_reg|nflverse/nflverse-data|stats_team|stats_team_reg_{season}.parquet
 schedules|nflverse/nflverse-data|schedules|games.parquet
 snap_counts|nflverse/nflverse-data|snap_counts|snap_counts_{season}.parquet|2013
 trades|nflverse/nflverse-data|trades|trades.parquet
+transactions|nflverse/nflverse-data|transactions|transactions_{season}.parquet|1990
 "
 # Described in the dictionary, but not published as parquet yet: dynastyprocess
 # only has .rds and .csv. Skipped until the data pipeline publishes parquet.

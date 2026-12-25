@@ -11398,6 +11398,145 @@ tables:
           - Pat McAfee
           - Zach Sieler
 
+  - name: transactions
+    description: >-
+      Player transactions, one row per transaction, 1990 onwards: signings,
+      trades, waivers, reserve list moves, terminations and others. There is
+      no unique key, because the source lists seven transactions of 1992 to
+      2004 twice. A release is often two rows, "Waived, No Recall" and a day
+      later "Terminated Via Waivers" or "Assigned via Waivers". The source
+      lacks reserve/future deals (signed in January and February for the next
+      season), activations from a reserve list, releases from the practice
+      squad and the non-football injury and illness lists, so the data can't
+      be used to rebuild a team's roster on a given day. Exclusive rights
+      signings may be incomplete, too. For draft picks in trades, see the
+      table trades.
+    source:
+      parquet: data/transactions.parquet
+    columns:
+      - name: season
+        description: >-
+          4 digit number indicating the league year of the transaction. It
+          starts in March, before 2010 often in February, and in 2011 only at
+          the end of July because of the lockout. Transactions before the start
+          belong to the previous season.
+        type: number(ordinal)
+        constraints: [required]
+        range: [1990, 2026]
+      - name: date
+        description: >-
+          Date of the transaction
+        type: date
+        constraints: [required]
+        range: [1990-02-05, 2026-12-25]
+      - name: transaction_type
+        description: >-
+          Group of the transaction. `transaction_code` says what exactly
+          happened.
+        type: enum
+        constraints: [required]
+        values:
+          signings: "Signed to a roster or a practice squad"
+          trades: "Traded to another team"
+          waivers: "Waived, claimed by another team or released after clearing waivers"
+          reserve-list: "Moved to a reserve list, e.g. injured reserve"
+          terminations: "Veteran released without waivers"
+          other: "Suspension lifted or roster exemption"
+      - name: transaction_code
+        description: |-
+          Code of the transaction, one for each `description`. The source has no
+          definitions. Codes with "probably" are explained by how they are used
+          in the data:
+
+          - Signings: `FA01` signed as a free agent (also undrafted rookies and
+            practice squad players who join the roster), `FA02` unrestricted
+            free agent signed by a new team or again by the old one, `FA03`
+            exclusive rights free agent (may only negotiate with his team)
+            signed, `FS01` probably a restricted or tagged free agent who signed
+            the tender of his team, `PS01` signed to the practice squad, `PS07`
+            veteran signed to the practice squad (since 2020).
+          - Waivers: `WA02` waived, probably without the right to take it back,
+            `AW01` claimed by another team, `RL01` cleared waivers and his
+            contract ended, mostly right after `WA02`, `WA42` waived while
+            injured, before the cut to 53 players, `WA46` waived with an injury
+            settlement, mostly followed by `RL01`.
+          - Reserve list: `RE01` injured reserve, `RE20` back to the injured
+            reserve of his team after clearing waivers as injured (`WA42`),
+            doesn't count towards the limit of 90 players, `MO02` moved to
+            injured reserve, probably a player who was on `RE20` before (until
+            2002), `RE02` retired, `RE04` physically unable to perform (PUP),
+            `RE40` suspended for less than a year.
+          - Terminations: `RL09` veteran released, he doesn't go through
+            waivers, `RL15` the same, designated as a post-June 1 release, which
+            spreads the salary cap charge over two years.
+          - Trades: `TR01` traded.
+          - Other: `SU04` suspension lifted (without a team if he was a free
+            agent), `EX05` exempt with permission of the commissioner, probably
+            doesn't count towards the roster limit for some days, often after a
+            suspension or a late signing.
+        type: string
+        constraints: [required]
+        examples: [FA01, PS01, RE01, RL01, WA02]
+      - name: description
+        description: >-
+          Description of the transaction as in the source, one for each
+          `transaction_code`
+        type: string
+        constraints: [required]
+        examples:
+          - Assigned via Waivers
+          - Free Agent Signing
+          - Reserve/Injured
+          - Traded
+          - Waived, No Recall
+      - name: gsis_id
+        description: >-
+          Game Stats and Info Service ID: the primary ID for play-by-play data.
+          Missing for some players of older seasons, use `esb_id` for them.
+        type: string
+        examples: [00-0032954, 00-0035674, 00-0036568, 00-0037094, 00-0038096]
+      - name: esb_id
+        description: >-
+          Player ID for Elias Sports Bureau
+        type: string
+        constraints: [required]
+        examples: [FOR256596, LOP508807, PAS068486, SEU306003, TIL189606]
+      - name: full_name
+        description: >-
+          Full name of player
+        type: string
+        examples:
+          - Isaac Seumalo
+          - Jerry Tillery
+          - Jonathan Ford
+          - Joshua Paschal
+          - Roy Lopez
+      - name: first_name
+        description: >-
+          First name of player
+        type: string
+        examples: [Isaac, Jerry, Jonathan, Joshua, Roy]
+      - name: last_name
+        description: >-
+          Last name of player
+        type: string
+        examples: [Ford, Lopez, Paschal, Seumalo, Tillery]
+      - name: from_team
+        description: >-
+          Team that the player was with. Empty if he had no team, e.g. for free
+          agents. The same as `to_team` if he doesn't change teams, e.g. when he
+          is waived (`WA02`) or moves to a reserve list. Always the
+          current abbreviation of the franchise, also in old seasons (e.g. LV
+          for the Oakland Raiders).
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+      - name: to_team
+        description: >-
+          Team that the player is with after the transaction. Empty if he has
+          none, e.g. after he cleared waivers. See `from_team`.
+        type: string
+        examples: [ARI, DAL, LA, NYG, WAS]
+
 relationships:
   - join: pbp.td_player_id = players.gsis_id
     cardinality: many-to-one
@@ -11547,6 +11686,13 @@ relationships:
     cardinality: many-to-one
   - join: schedules.home_qb_id = players.gsis_id
     cardinality: many-to-one
+  - join: transactions.gsis_id = players.gsis_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: 2,061 of the 21,851 gsis_ids aren't in
+      players, which covers only people who made an NFL roster. Joining
+      `esb_id` with `players.esb_id` finds 286 of the 1,712 players without a
+      gsis_id here.
   - join: combine.pfr_id = players.pfr_id
     cardinality: many-to-one
     description: >-
