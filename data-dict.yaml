@@ -34,7 +34,7 @@ tables:
         examples: [87, 1452, 2580, 3560, 5070]
       - name: game_id
         description: >-
-          Ten digit identifier for NFL game.
+          Game identifier in season_week_away_home format.
         type: string
         constraints: [primary_key, foreign_key]
         examples:
@@ -45,7 +45,7 @@ tables:
           - 2026_14_TB_BAL
       - name: old_game_id
         description: >-
-          Legacy NFL game ID.
+          Legacy ten-digit NFL game ID.
         type: string
         constraints: [required]
         examples:
@@ -1797,17 +1797,19 @@ tables:
         range: [0.095, 0.926]
       - name: cpoe
         description: >-
-          For a single pass play this is 1 - cp when the pass was completed or
-          0 - cp when the pass was incomplete. Analyzed for a whole game or
-          season an indicator for the passer how much over or under expectation
-          his completion percentage was.
+          Completion percentage over expected in percentage points, computed as
+          `100 * (complete_pass - cp)`. The mean over a game or season measures
+          how far the passer's completion percentage was above or below
+          expectation.
         type: number(quantity)
         range: [-92.344, 85.264]
       - name: series
         description: >-
-          Starts at 1, each new first down increments, numbers shared across
-          both teams NA: kickoffs, extra point/two point conversion attempts,
-          non-plays, no posteam
+          Starts at 1 in each game and is shared across both teams. A new series
+          starts at the beginning of each half and overtime, when `fixed_drive`
+          changes, or after a first down without a touchdown. Every row has a
+          series number: kickoffs usually count to the series that follows,
+          extra points and two-point attempts to the series before.
         type: number(ordinal)
         range: [1, 83]
       - name: series_success
@@ -2410,7 +2412,8 @@ tables:
         range: [0.001, 0.999]
       - name: pass_oe
         description: >-
-          Dropback percent over expected on a given play scaled from 0 to 100.
+          Dropback rate over expected in percentage points, computed as `100 *
+          (pass - xpass)`. Missing when both `pass` and `rush` are zero.
         type: number(quantity)
         range: [-99.659, 99.399]
 
@@ -4367,7 +4370,7 @@ tables:
         range: [1, 22]
       - name: game_id
         description: >-
-          Ten digit identifier for NFL game.
+          Game identifier in season_week_away_home format.
         type: string
         constraints: [foreign_key]
         examples:
@@ -7038,7 +7041,7 @@ tables:
           - 2025_22_SEA_NE
       - name: old_game_id
         description: >-
-          Legacy NFL game ID.
+          Legacy ten-digit NFL game ID.
         type: string
         constraints: [required]
         examples:
