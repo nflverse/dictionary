@@ -7285,7 +7285,13 @@ tables:
   - name: pfr_passing
     description: >-
       Advanced passing stats from Pro-Football-Reference, one row per player,
-      season and team (`season` + `team` + `pfr_id`), 2018 onwards.
+      season and team (`season` + `team` + `pfr_id`), 2018 onwards, regular
+      season only. Players with several teams have a row with the season total,
+      where `team` is `2TM`. From 2024 on they also have a row for each team,
+      so sums over all rows count them twice. A rate of 5% is stored as 5 here
+      and as 0.05 in the other PFR advanced stats tables. `pressure_pct`
+      reaches 150. Some rows have `LAR` and `LVR` instead of the nflverse
+      abbreviations `LA` and `LV`.
     source:
       parquet: data/pfr_passing.parquet
     columns:
@@ -7328,7 +7334,7 @@ tables:
         range: [0, 45]
       - name: drop_pct
         description: >-
-          Percent of throws dropped
+          Percent of throws dropped, excluding throwaways and spikes
         type: number(quantity)
         units: percent
         range: [0, 100]
@@ -7339,7 +7345,7 @@ tables:
         range: [0, 127]
       - name: bad_throw_pct
         description: >-
-          Percent of throws that were bad
+          Percent of bad throws among attempts excluding throwaways and spikes
         type: number(quantity)
         units: percent
         range: [0, 100]
@@ -7399,7 +7405,7 @@ tables:
         range: [0, 545]
       - name: on_tgt_pct
         description: >-
-          Percent of throws on target
+          Percent of throws on target, excluding throwaways and spikes
         type: number(quantity)
         units: percent
         range: [0, 100]
@@ -7483,13 +7489,13 @@ tables:
           Yards after the catch on completed passes (PFR: YAC).
         type: number(quantity)
         units: yards
-        range: [-1, 2635]
+        range: [0, 2635]
       - name: pass_yards_after_catch_per_completion
         description: >-
           Yards after the catch per completion (PFR: YAC/Cmp).
         type: number(quantity)
         units: yards
-        range: [-1, 34]
+        range: [0, 34]
       - name: scrambles
         description: >-
           Number of scrambles (PFR: Scrm).
@@ -7501,6 +7507,1191 @@ tables:
         type: number(quantity)
         units: yards
         range: [1, 19.5]
+
+  - name: pfr_advstats_season_rush
+    description: >-
+      Advanced rushing stats of a season from Pro-Football-Reference, one row
+      per player, season and team (`season` + `tm` + `pfr_id`), 2018 onwards,
+      regular season only. Players with several teams have a row with the
+      season total, where `tm` is `2TM` or `3TM`. From 2024 on they also have a
+      row for each team, so sums over all rows count them twice.
+    source:
+      parquet: data/pfr_advstats_season_rush.parquet
+    columns:
+      - name: season
+        description: >-
+          Season
+        type: number(ordinal)
+        constraints: [primary_key]
+        range: [2018, 2026]
+      - name: player
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - AJ Barner
+          - David Blough
+          - John Franklin
+          - Patrick DiMarco
+          - Zonovan Knight
+      - name: pfr_id
+        description: >-
+          PFR player ID
+        type: string
+        constraints: [primary_key]
+        examples:
+          - AbanIs00
+          - EgbuEm01
+          - KellCh00
+          - RobiWa01
+          - ZylsBr00
+      - name: tm
+        description: >-
+          Team. `2TM` and `3TM` are the season totals of players with
+          several teams
+        type: string
+        constraints: [primary_key]
+        examples:
+          - "2TM"
+          - CIN
+          - JAX
+          - "NO"
+          - WAS
+      - name: age
+        description: >-
+          Age on December 31 of the season
+        type: number(quantity)
+        units: years
+        range: [20, 45]
+      - name: pos
+        description: >-
+          Position. Not standardized, players can have several (e.g.
+          `WR/QB`)
+        type: string
+        examples:
+          - C
+          - FS/SS
+          - NT
+          - RDE
+          - WR/QB
+      - name: g
+        description: >-
+          Games played
+        type: number(quantity)
+        range: [1, 18]
+      - name: gs
+        description: >-
+          Games started on offense or defense
+        type: number(quantity)
+        range: [0, 17]
+      - name: att
+        description: >-
+          Rushing attempts
+        type: number(quantity)
+        range: [1, 378]
+      - name: yds
+        description: >-
+          Rushing yards
+        type: number(quantity)
+        units: yards
+        range: [-34, 2027]
+      - name: td
+        description: >-
+          Rushing touchdowns. Empty from 2024 on
+        type: number(quantity)
+        range: [0, 18]
+      - name: x1d
+        description: >-
+          Rushing first downs
+        type: number(quantity)
+        range: [0, 107]
+      - name: ybc
+        description: >-
+          Rushing yards before contact
+        type: number(quantity)
+        units: yards
+        range: [-34, 1328]
+      - name: ybc_att
+        description: >-
+          Rushing yards before contact per attempt
+        type: number(quantity)
+        units: yards
+        range: [-34, 42]
+      - name: yac
+        description: >-
+          Rushing yards after contact
+        type: number(quantity)
+        units: yards
+        range: [0, 1073]
+      - name: yac_att
+        description: >-
+          Rushing yards after contact per attempt
+        type: number(quantity)
+        units: yards
+        range: [0, 21]
+      - name: brk_tkl
+        description: >-
+          Broken tackles on rushes
+        type: number(quantity)
+        range: [0, 42]
+      - name: att_br
+        description: >-
+          Rushing attempts per broken tackle. Empty without a broken
+          tackle
+        type: number(quantity)
+        range: [1, 134]
+      - name: loaded
+        description: >-
+          Date the row was scraped
+        type: date
+        range: [2023-08-21, 2027-01-02]
+
+  - name: pfr_advstats_season_rec
+    description: >-
+      Advanced receiving stats of a season from Pro-Football-Reference, one row
+      per player, season and team (`season` + `tm` + `pfr_id`), 2018 onwards,
+      regular season only. Players with several teams have a row with the
+      season total, where `tm` is `2TM` or `3TM`. From 2024 on they also have a
+      row for each team, so sums over all rows count them twice.
+    source:
+      parquet: data/pfr_advstats_season_rec.parquet
+    columns:
+      - name: season
+        description: >-
+          Season
+        type: number(ordinal)
+        constraints: [primary_key]
+        range: [2018, 2026]
+      - name: player
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - AJ Barner
+          - David Moore
+          - Jeremy Hill
+          - Omarion Hampton
+          - Zonovan Knight
+      - name: pfr_id
+        description: >-
+          PFR player ID
+        type: string
+        constraints: [primary_key]
+        examples:
+          - AbanIs00
+          - DuveDe00
+          - KellDe00
+          - RussBr00
+          - ZylsSh00
+      - name: tm
+        description: >-
+          Team. `2TM` and `3TM` are the season totals of players with
+          several teams
+        type: string
+        constraints: [primary_key]
+        examples:
+          - "2TM"
+          - CIN
+          - JAX
+          - "NO"
+          - WAS
+      - name: age
+        description: >-
+          Age on December 31 of the season
+        type: number(quantity)
+        units: years
+        range: [20, 45]
+      - name: pos
+        description: >-
+          Position. Not standardized, players can have several (e.g.
+          `WR/QB`)
+        type: string
+        examples:
+          - C
+          - FS
+          - LLB
+          - RDE
+          - WR/QB
+      - name: g
+        description: >-
+          Games played
+        type: number(quantity)
+        range: [1, 18]
+      - name: gs
+        description: >-
+          Games started on offense or defense
+        type: number(quantity)
+        range: [0, 17]
+      - name: tgt
+        description: >-
+          Targets
+        type: number(quantity)
+        range: [0, 191]
+      - name: rec
+        description: >-
+          Receptions
+        type: number(quantity)
+        range: [0, 149]
+      - name: yds
+        description: >-
+          Receiving yards
+        type: number(quantity)
+        units: yards
+        range: [-11, 1947]
+      - name: td
+        description: >-
+          Receiving touchdowns. Empty from 2024 on
+        type: number(quantity)
+        range: [0, 18]
+      - name: x1d
+        description: >-
+          Receiving first downs
+        type: number(quantity)
+        range: [0, 91]
+      - name: ybc
+        description: >-
+          Yards passes traveled in the air before being caught
+        type: number(quantity)
+        units: yards
+        range: [-136, 1265]
+      - name: ybc_r
+        description: >-
+          Yards before catch per reception
+        type: number(quantity)
+        units: yards
+        range: [-10, 48]
+      - name: yac
+        description: >-
+          Yards after catch
+        type: number(quantity)
+        units: yards
+        range: [-16, 1019]
+      - name: yac_r
+        description: >-
+          Yards after catch per reception
+        type: number(quantity)
+        units: yards
+        range: [-9, 71]
+      - name: adot
+        description: >-
+          Average depth of target, whether completed or not
+        type: number(quantity)
+        units: yards
+        range: [-10, 47]
+      - name: brk_tkl
+        description: >-
+          Broken tackles on receptions
+        type: number(quantity)
+        range: [0, 17]
+      - name: rec_br
+        description: >-
+          Receptions per broken tackle. Empty without a broken tackle
+        type: number(quantity)
+        range: [0.5, 106]
+      - name: drop
+        description: >-
+          Dropped passes
+        type: number(quantity)
+        range: [0, 13]
+      - name: drop_percent
+        description: >-
+          Share of targets dropped (0 to 1)
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
+      - name: int
+        description: >-
+          Interceptions on passes to the player
+        type: number(quantity)
+        range: [0, 11]
+      - name: rat
+        description: >-
+          Passer rating on passes to the player
+        type: number(quantity)
+        range: [0, 158.3]
+      - name: loaded
+        description: >-
+          Date the row was scraped
+        type: date
+        range: [2023-08-21, 2027-01-02]
+
+  - name: pfr_advstats_season_def
+    description: >-
+      Advanced defensive stats from Pro-Football-Reference, 2018 onwards,
+      regular season only. The intended grain is one row per player, season and
+      team. Missing and misassigned `pfr_id` values prevent a reliable player
+      key. Players with several teams have a row with the season total, where
+      `tm` is `2TM` or `3TM`. From 2024 on they also have a row for each team,
+      so sums over all rows count them twice.
+    source:
+      parquet: data/pfr_advstats_season_def.parquet
+    todo: |
+      - No primary key: `pfr_id` is empty for some players who share a
+        name, and 2018-2023 have the rows of such players under both
+        IDs.
+      - Reported in https://github.com/nflverse/nflverse-pfr/issues/45.
+    columns:
+      - name: season
+        description: >-
+          Season
+        type: number(ordinal)
+        constraints: [required]
+        range: [2018, 2026]
+      - name: player
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - AJ Bouye
+          - Darrell Baker
+          - Joejuan Williams
+          - Nick Harris
+          - Zyon McCollum
+      - name: pfr_id
+        description: >-
+          PFR player ID
+        type: string
+        examples:
+          - AbanIs00
+          - EzeiDo00
+          - KiseJa00
+          - RobiDo00
+          - vandJo00
+      - name: tm
+        description: >-
+          Team. `2TM` and `3TM` are the season totals of players with
+          several teams
+        type: string
+        constraints: [required]
+        examples:
+          - "2TM"
+          - CIN
+          - JAX
+          - "NO"
+          - WAS
+      - name: age
+        description: >-
+          Age on December 31 of the season
+        type: number(quantity)
+        units: years
+        range: [20, 40]
+      - name: pos
+        description: >-
+          Position. Not standardized, players can have several (e.g.
+          `DE/DT`)
+        type: string
+        examples:
+          - C
+          - DT-LDT
+          - LDT/LDE
+          - RCB/SS
+          - WR
+      - name: g
+        description: >-
+          Games played
+        type: number(quantity)
+        range: [1, 18]
+      - name: gs
+        description: >-
+          Games started on offense or defense
+        type: number(quantity)
+        range: [0, 17]
+      - name: int
+        description: >-
+          Interceptions
+        type: number(quantity)
+        range: [0, 11]
+      - name: tgt
+        description: >-
+          Times targeted as a defender
+        type: number(quantity)
+        range: [0, 127]
+      - name: cmp
+        description: >-
+          Completions allowed when targeted
+        type: number(quantity)
+        range: [0, 81]
+      - name: cmp_percent
+        description: >-
+          Share of targets completed (0 to 1)
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
+      - name: yds
+        description: >-
+          Receiving yards allowed on completions
+        type: number(quantity)
+        units: yards
+        range: [-13, 947]
+      - name: yds_cmp
+        description: >-
+          Receiving yards allowed per completion
+        type: number(quantity)
+        units: yards
+        range: [-9, 76]
+      - name: yds_tgt
+        description: >-
+          Receiving yards allowed per target
+        type: number(quantity)
+        units: yards
+        range: [-9, 75]
+      - name: td
+        description: >-
+          Receiving touchdowns allowed
+        type: number(quantity)
+        range: [0, 11]
+      - name: rat
+        description: >-
+          Passer rating allowed when targeted
+        type: number(quantity)
+        range: [0, 158.3]
+      - name: dadot
+        description: >-
+          Average depth of target when targeted as a defender,
+          whether completed or not
+        type: number(quantity)
+        units: yards
+        range: [-11, 58]
+      - name: air
+        description: >-
+          Air yards on completions allowed
+        type: number(quantity)
+        units: yards
+        range: [-30, 687]
+      - name: yac
+        description: >-
+          Yards after catch on completions allowed
+        type: number(quantity)
+        units: yards
+        range: [-4, 551]
+      - name: bltz
+        description: >-
+          Times blitzed the quarterback
+        type: number(quantity)
+        range: [0, 174]
+      - name: hrry
+        description: >-
+          Quarterback hurries: the quarterback threw earlier than
+          intended or was chased out of the pocket
+        type: number(quantity)
+        range: [0, 32]
+      - name: qbkd
+        description: >-
+          Quarterback knockdowns: the quarterback hit the ground
+          after the throw
+        type: number(quantity)
+        range: [0, 32]
+      - name: sk
+        description: >-
+          Sacks
+        type: number(quantity)
+        range: [0, 23]
+      - name: prss
+        description: >-
+          Quarterback pressures: hurries, knockdowns and all full and
+          half sacks
+        type: number(quantity)
+        range: [0, 70]
+      - name: comb
+        description: >-
+          Combined tackles
+        type: number(quantity)
+        range: [0, 192]
+      - name: m_tkl
+        description: >-
+          Missed tackles
+        type: number(quantity)
+        range: [0, 26]
+      - name: m_tkl_percent
+        description: >-
+          Missed tackles divided by missed and combined tackles (0 to
+          1)
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
+      - name: loaded
+        description: >-
+          Date the row was scraped
+        type: date
+        range: [2023-08-21, 2027-01-02]
+      - name: bats
+        description: >-
+          Passes batted at the defensive line. Empty before 2024
+        type: number(quantity)
+        range: [0, 10]
+
+  - name: pfr_advstats_week_pass
+    description: >-
+      Advanced passing stats of a game from Pro-Football-Reference, one
+      row per player and game (`game_id` + `pfr_player_id`), 2018
+      onwards, including the playoffs.
+    source:
+      parquet: data/pfr_advstats_week_pass.parquet
+    columns:
+      - name: game_id
+        description: >-
+          nflfastR game ID
+        type: string
+        constraints: [foreign_key, primary_key]
+        examples:
+          - "2018_01_ATL_PHI"
+          - "2020_06_ATL_MIN"
+          - "2022_10_ATL_CAR"
+          - "2024_13_CLE_DEN"
+          - "2026_16_HOU_PHI"
+      - name: pfr_game_id
+        description: >-
+          PFR game ID
+        type: string
+        examples:
+          - "201809060phi"
+          - "202010180clt"
+          - "202211130buf"
+          - "202411280gnb"
+          - "202612240phi"
+      - name: season
+        description: >-
+          Season of game
+        type: number(ordinal)
+        constraints: [required]
+        range: [2018, 2026]
+      - name: week
+        description: >-
+          Week of game in NFL season
+        type: number(ordinal)
+        constraints: [required]
+        range: [1, 22]
+      - name: game_type
+        description: >-
+          Type of game (regular or postseason)
+        type: enum
+        constraints: [required]
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
+      - name: team
+        description: >-
+          Team of player
+        type: string
+        constraints: [required]
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: opponent
+        description: >-
+          Opposing team of player
+        type: string
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: pfr_player_name
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - A.J. Brown
+          - Cooper Rush
+          - Jamison Crowder
+          - Max Brosmer
+          - Zay Jones
+      - name: pfr_player_id
+        description: >-
+          PFR player ID
+        type: string
+        constraints: [primary_key]
+        examples:
+          - AghoNe00
+          - EgbuEm01
+          - KizeDe00
+          - RodgAa00
+          - ZylsBr00
+      - name: passing_drops
+        description: >-
+          Passes dropped by receivers
+        type: number(quantity)
+        range: [0, 9]
+      - name: passing_drop_pct
+        description: >-
+          Share of passes dropped by receivers, excluding throwaways
+          and spikes
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
+      - name: receiving_drop
+        description: >-
+          Passes dropped as a receiver. Always empty in this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+      - name: receiving_drop_pct
+        description: >-
+          Share of targets dropped (0 to 1). Always empty in this
+          table
+        type: number(quantity)
+        units: proportion
+        range: [-.inf, .inf]
+      - name: passing_bad_throws
+        description: >-
+          Bad throws
+        type: number(quantity)
+        range: [0, 19]
+      - name: passing_bad_throw_pct
+        description: >-
+          Share of bad throws among attempts excluding throwaways and
+          spikes
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
+      - name: times_sacked
+        description: >-
+          Times sacked
+        type: number(quantity)
+        range: [0, 11]
+      - name: times_blitzed
+        description: >-
+          Times blitzed
+        type: number(quantity)
+        range: [0, 39]
+      - name: times_hurried
+        description: >-
+          Times hurried
+        type: number(quantity)
+        range: [0, 20]
+      - name: times_hit
+        description: >-
+          Times hit
+        type: number(quantity)
+        range: [0, 12]
+      - name: times_pressured
+        description: >-
+          Times pressured
+        type: number(quantity)
+        range: [0, 28]
+      - name: times_pressured_pct
+        description: >-
+          Pressures per dropback. Aaron Rodgers had 3 pressures on 2
+          dropbacks in `2023_01_BUF_NYJ` (1.5).
+        type: number(quantity)
+        units: proportion
+        range: [0, 1.5]
+      - name: def_times_blitzed
+        description: >-
+          Times blitzed the quarterback. Always empty in this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+      - name: def_times_hurried
+        description: >-
+          Quarterback hurries: the quarterback threw earlier than
+          intended or was chased out of the pocket. Always empty in
+          this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+      - name: def_times_hitqb
+        description: >-
+          Quarterback knockdowns: the quarterback hit the ground
+          after the throw. Always empty in this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+
+  - name: pfr_advstats_week_rush
+    description: >-
+      Advanced rushing stats of a game from Pro-Football-Reference, one
+      row per player and game (`game_id` + `pfr_player_id`), 2018
+      onwards, including the playoffs.
+    source:
+      parquet: data/pfr_advstats_week_rush.parquet
+    columns:
+      - name: game_id
+        description: >-
+          nflfastR game ID
+        type: string
+        constraints: [foreign_key, primary_key]
+        examples:
+          - "2018_01_ATL_PHI"
+          - "2020_06_ATL_MIN"
+          - "2022_10_ATL_CAR"
+          - "2024_13_CLE_DEN"
+          - "2026_16_HOU_PHI"
+      - name: pfr_game_id
+        description: >-
+          PFR game ID
+        type: string
+        examples:
+          - "201809060phi"
+          - "202010180clt"
+          - "202211130buf"
+          - "202411280gnb"
+          - "202612240phi"
+      - name: season
+        description: >-
+          Season of game
+        type: number(ordinal)
+        constraints: [required]
+        range: [2018, 2026]
+      - name: week
+        description: >-
+          Week of game in NFL season
+        type: number(ordinal)
+        constraints: [required]
+        range: [1, 22]
+      - name: game_type
+        description: >-
+          Type of game (regular or postseason)
+        type: enum
+        constraints: [required]
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
+      - name: team
+        description: >-
+          Team of player
+        type: string
+        constraints: [required]
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: opponent
+        description: >-
+          Opposing team of player
+        type: string
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: pfr_player_name
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - A.J. Brown
+          - David Montgomery
+          - John Brown
+          - Patrick DiMarco
+          - Zonovan Knight
+      - name: pfr_player_id
+        description: >-
+          PFR player ID
+        type: string
+        constraints: [primary_key]
+        examples:
+          - AbanIs00
+          - EkelAu00
+          - KellJo01
+          - RobiWa01
+          - ZylsBr00
+      - name: carries
+        description: >-
+          Rushing attempts
+        type: number(quantity)
+        range: [0, 37]
+      - name: rushing_yards_before_contact
+        description: >-
+          Rushing yards before contact
+        type: number(quantity)
+        units: yards
+        range: [-34, 205]
+      - name: rushing_yards_before_contact_avg
+        description: >-
+          Rushing yards before contact per attempt
+        type: number(quantity)
+        units: yards
+        range: [-34, 71]
+      - name: rushing_yards_after_contact
+        description: >-
+          Rushing yards after contact
+        type: number(quantity)
+        units: yards
+        range: [-4, 127]
+      - name: rushing_yards_after_contact_avg
+        description: >-
+          Rushing yards after contact per attempt
+        type: number(quantity)
+        units: yards
+        range: [-2, 57]
+      - name: rushing_broken_tackles
+        description: >-
+          Broken tackles on rushes
+        type: number(quantity)
+        range: [0, 12]
+      - name: receiving_broken_tackles
+        description: >-
+          Broken tackles on receptions. Always empty in this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+
+  - name: pfr_advstats_week_rec
+    description: >-
+      Advanced receiving stats of a game from Pro-Football-Reference, one
+      row per player and game (`game_id` + `pfr_player_id`), 2018
+      onwards, including the playoffs.
+    source:
+      parquet: data/pfr_advstats_week_rec.parquet
+    columns:
+      - name: game_id
+        description: >-
+          nflfastR game ID
+        type: string
+        constraints: [foreign_key, primary_key]
+        examples:
+          - "2018_01_ATL_PHI"
+          - "2020_06_ATL_MIN"
+          - "2022_10_ATL_CAR"
+          - "2024_13_CLE_DEN"
+          - "2026_16_HOU_PHI"
+      - name: pfr_game_id
+        description: >-
+          PFR game ID
+        type: string
+        examples:
+          - "201809060phi"
+          - "202010180clt"
+          - "202211130buf"
+          - "202411280gnb"
+          - "202612240phi"
+      - name: season
+        description: >-
+          Season of game
+        type: number(ordinal)
+        constraints: [required]
+        range: [2018, 2026]
+      - name: week
+        description: >-
+          Week of game in NFL season
+        type: number(ordinal)
+        constraints: [required]
+        range: [1, 22]
+      - name: game_type
+        description: >-
+          Type of game (regular or postseason)
+        type: enum
+        constraints: [required]
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
+      - name: team
+        description: >-
+          Team of player
+        type: string
+        constraints: [required]
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: opponent
+        description: >-
+          Opposing team of player
+        type: string
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: pfr_player_name
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - A.J. Brown
+          - David Moore
+          - Jeremiyah Love
+          - Omar Cooper
+          - Zonovan Knight
+      - name: pfr_player_id
+        description: >-
+          PFR player ID
+        type: string
+        constraints: [primary_key]
+        examples:
+          - AbanIs00
+          - DuliAs00
+          - KeenJa00
+          - RunyCa00
+          - ZylsSh00
+      - name: rushing_broken_tackles
+        description: >-
+          Broken tackles on rushes. Always empty in this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+      - name: receiving_broken_tackles
+        description: >-
+          Broken tackles on receptions
+        type: number(quantity)
+        range: [0, 11]
+      - name: passing_drops
+        description: >-
+          Passes dropped by receivers. Always empty in this table
+        type: number(quantity)
+        range: [-.inf, .inf]
+      - name: passing_drop_pct
+        description: >-
+          Share of passes dropped by receivers, excluding throwaways
+          and spikes. Always empty in this table
+        type: number(quantity)
+        units: proportion
+        range: [-.inf, .inf]
+      - name: receiving_drop
+        description: >-
+          Passes dropped as a receiver
+        type: number(quantity)
+        range: [0, 6]
+      - name: receiving_drop_pct
+        description: >-
+          Share of targets dropped (0 to 1)
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
+      - name: receiving_int
+        description: >-
+          Interceptions on passes to the player
+        type: number(quantity)
+        range: [0, 4]
+      - name: receiving_rat
+        description: >-
+          Passer rating on passes to the player
+        type: number(quantity)
+        range: [0, 158.3]
+
+  - name: pfr_advstats_week_def
+    description: >-
+      Advanced defensive stats of a game from Pro-Football-Reference, one
+      row per player and game (`game_id` + `pfr_player_id`), 2018
+      onwards, including the playoffs.
+    source:
+      parquet: data/pfr_advstats_week_def.parquet
+    todo: |
+      - Some games since 2023 list only 0 to 6 defenders of a team.
+      - Reported in https://github.com/nflverse/nflverse-pfr/issues/48.
+    columns:
+      - name: game_id
+        description: >-
+          nflfastR game ID
+        type: string
+        constraints: [foreign_key, primary_key]
+        examples:
+          - "2018_01_ATL_PHI"
+          - "2020_06_ATL_MIN"
+          - "2022_10_ATL_CAR"
+          - "2024_13_CLE_DEN"
+          - "2026_16_HOU_PHI"
+      - name: pfr_game_id
+        description: >-
+          PFR game ID
+        type: string
+        examples:
+          - "201809060phi"
+          - "202010180clt"
+          - "202211130buf"
+          - "202411280gnb"
+          - "202612240phi"
+      - name: season
+        description: >-
+          Season of game
+        type: number(ordinal)
+        constraints: [required]
+        range: [2018, 2026]
+      - name: week
+        description: >-
+          Week of game in NFL season
+        type: number(ordinal)
+        constraints: [required]
+        range: [1, 22]
+      - name: game_type
+        description: >-
+          Type of game (regular or postseason)
+        type: enum
+        constraints: [required]
+        values:
+          - "REG"
+          - "WC"
+          - "DIV"
+          - "CON"
+          - "SB"
+      - name: team
+        description: >-
+          Team of player
+        type: string
+        constraints: [required]
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: opponent
+        description: >-
+          Opposing team of player
+        type: string
+        examples:
+          - ARI
+          - DAL
+          - LA
+          - NYJ
+          - WAS
+      - name: pfr_player_name
+        description: >-
+          Player name
+        type: string
+        constraints: [required]
+        examples:
+          - A'Shawn Robinson
+          - Daron Payne
+          - Joe Walker
+          - Nick Harris
+          - Zyon McCollum
+      - name: pfr_player_id
+        description: >-
+          PFR player ID
+        type: string
+        constraints: [primary_key]
+        examples:
+          - AbduYa00
+          - ExumAn00
+          - KleiAJ00
+          - RobiDo00
+          - vandJo00
+      - name: def_ints
+        description: >-
+          Interceptions
+        type: number(quantity)
+        range: [0, 3]
+      - name: def_targets
+        description: >-
+          Times targeted as a defender
+        type: number(quantity)
+        range: [0, 19]
+      - name: def_completions_allowed
+        description: >-
+          Completions allowed when targeted
+        type: number(quantity)
+        range: [0, 17]
+      - name: def_completion_pct
+        description: >-
+          Completions allowed divided by targets. In `2021_05_DEN_PIT`,
+          PFR lists 6 completions on 5 targets for Minkah Fitzpatrick
+          (1.2).
+        type: number(quantity)
+        units: proportion
+        range: [0, 1.2]
+      - name: def_yards_allowed
+        description: >-
+          Receiving yards allowed on completions
+        type: number(quantity)
+        units: yards
+        range: [-13, 227]
+      - name: def_yards_allowed_per_cmp
+        description: >-
+          Receiving yards allowed per completion
+        type: number(quantity)
+        units: yards
+        range: [-13, 110]
+      - name: def_yards_allowed_per_tgt
+        description: >-
+          Receiving yards allowed per target
+        type: number(quantity)
+        units: yards
+        range: [-13, 86]
+      - name: def_receiving_td_allowed
+        description: >-
+          Receiving touchdowns allowed
+        type: number(quantity)
+        range: [0, 3]
+      - name: def_passer_rating_allowed
+        description: >-
+          Passer rating allowed when targeted
+        type: number(quantity)
+        range: [0, 158.3]
+      - name: def_adot
+        description: >-
+          Average depth of target when targeted as a defender,
+          whether completed or not
+        type: number(quantity)
+        units: yards
+        range: [-54, 60]
+      - name: def_air_yards_completed
+        description: >-
+          Air yards on completions allowed
+        type: number(quantity)
+        units: yards
+        range: [-31, 178]
+      - name: def_yards_after_catch
+        description: >-
+          Yards after catch on completions allowed
+        type: number(quantity)
+        units: yards
+        range: [-10, 153]
+      - name: def_times_blitzed
+        description: >-
+          Times blitzed the quarterback
+        type: number(quantity)
+        range: [0, 35]
+      - name: def_times_hurried
+        description: >-
+          Quarterback hurries: the quarterback threw earlier than
+          intended or was chased out of the pocket
+        type: number(quantity)
+        range: [0, 9]
+      - name: def_times_hitqb
+        description: >-
+          Quarterback knockdowns: the quarterback hit the ground
+          after the throw
+        type: number(quantity)
+        range: [0, 6]
+      - name: def_sacks
+        description: >-
+          Sacks
+        type: number(quantity)
+        range: [0, 6]
+      - name: def_pressures
+        description: >-
+          Quarterback pressures: hurries, knockdowns and all full and
+          half sacks
+        type: number(quantity)
+        range: [0, 10]
+      - name: def_tackles_combined
+        description: >-
+          Combined tackles
+        type: number(quantity)
+        range: [0, 21]
+      - name: def_missed_tackles
+        description: >-
+          Missed tackles
+        type: number(quantity)
+        range: [0, 7]
+      - name: def_missed_tackle_pct
+        description: >-
+          Missed tackles divided by missed and combined tackles (0 to
+          1)
+        type: number(quantity)
+        units: proportion
+        range: [0, 1]
 
   - name: player_stats_week
     description: >-
@@ -11735,6 +12926,41 @@ relationships:
     description: >-
       Not checked by validate-data: a `foreign_key` can only reference the
       `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_season_rush.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_season_rec.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_season_def.pfr_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_week_pass.pfr_player_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_week_rush.pfr_player_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_week_rec.pfr_player_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
+  - join: pfr_advstats_week_def.pfr_player_id = players.pfr_id
+    cardinality: many-to-one
+    description: >-
+      Not checked by validate-data: a `foreign_key` can only reference the
+      `primary_key` (players.gsis_id), and `pfr_id` is only `unique`.
   - join: rosters.pfr_id = players.pfr_id
     cardinality: many-to-one
     description: >-
@@ -11768,6 +12994,14 @@ relationships:
       made an NFL roster, whom players doesn't cover. Better than joining by
       `gsis_id`, which is missing for 1,712 players here.
   - join: pbp.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: pfr_advstats_week_pass.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: pfr_advstats_week_rush.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: pfr_advstats_week_rec.game_id = schedules.game_id
+    cardinality: many-to-one
+  - join: pfr_advstats_week_def.game_id = schedules.game_id
     cardinality: many-to-one
   - join: ff_opportunity_weekly.game_id = schedules.game_id
     cardinality: many-to-one

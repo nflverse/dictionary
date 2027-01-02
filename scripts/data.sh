@@ -44,6 +44,13 @@ ngs_rushing|nflverse/nflverse-data|nextgen_stats|ngs_rushing.parquet
 officials|nflverse/nflverse-data|officials|officials.parquet
 participation|nflverse/nflverse-data|pbp_participation|pbp_participation_{season}.parquet
 pfr_passing|nflverse/nflverse-data|pfr_advstats|advstats_season_pass.parquet
+pfr_advstats_season_rush|nflverse/nflverse-data|pfr_advstats|advstats_season_rush.parquet
+pfr_advstats_season_rec|nflverse/nflverse-data|pfr_advstats|advstats_season_rec.parquet
+pfr_advstats_season_def|nflverse/nflverse-data|pfr_advstats|advstats_season_def.parquet
+pfr_advstats_week_pass|nflverse/nflverse-data|pfr_advstats|advstats_week_pass_{season}.parquet|2018
+pfr_advstats_week_rush|nflverse/nflverse-data|pfr_advstats|advstats_week_rush_{season}.parquet|2018
+pfr_advstats_week_rec|nflverse/nflverse-data|pfr_advstats|advstats_week_rec_{season}.parquet|2018
+pfr_advstats_week_def|nflverse/nflverse-data|pfr_advstats|advstats_week_def_{season}.parquet|2018
 player_stats_week|nflverse/nflverse-data|stats_player|stats_player_week_{season}.parquet|2001
 player_stats_reg|nflverse/nflverse-data|stats_player|stats_player_reg_{season}.parquet|2001
 team_stats_week|nflverse/nflverse-data|stats_team|stats_team_week_{season}.parquet|2001
