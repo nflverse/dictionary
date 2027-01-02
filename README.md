@@ -11,11 +11,13 @@ any package release.
 
 ## What's in it
 
-`data-dict.yaml` describes 29 tables: pbp, players, rosters, combine,
+`data-dict.yaml` describes 36 tables: pbp, players, rosters, combine,
 contracts, depth_charts, draft_picks, espn_qbr, ff_playerids, ff_rankings,
 ff_opportunity_weekly, ff_opportunity_pbp_pass, ff_opportunity_pbp_rush,
 ftn_charting, injuries, ngs_passing, ngs_receiving, ngs_rushing, officials,
-participation, pfr_passing, player_stats_week, player_stats_reg,
+participation, pfr_passing, pfr_advstats_season_rush, _season_rec and
+_season_def, pfr_advstats_week_pass, _week_rush, _week_rec and _week_def,
+player_stats_week, player_stats_reg,
 team_stats_week, team_stats_reg, schedules, snap_counts, trades and
 transactions. For each:
 
@@ -86,6 +88,7 @@ exceptions (`scripts/data.sh` sets them, the table descriptions say so):
   which the dictionary doesn't describe.
 - snap_counts starts in 2013: the 2012 file is empty (its data source
   moves next offseason).
+- The weekly and season PFR advanced stats start in 2018.
 - transactions starts in 1990.
 - ff_rankings is `load_ff_rankings("all")`, the full history from
   `files/db_fpecr.parquet` on dynastyprocess/data's `master` branch (not a
@@ -161,8 +164,9 @@ decimals) and leave out Inf; a `todo` says where Inf occurs.
 - **No unique key:** contracts (several rows per player, by design),
   ff_opportunity_weekly (some rows have no `player_id`),
   ff_opportunity_pbp_pass (two duplicated 2013 plays, see its `todo`),
-  ff_rankings (one scrape stored twice), trades (several rows per trade) and
-  transactions (seven rows stored twice).
+  ff_rankings (one scrape stored twice), pfr_advstats_season_def (missing
+  and misassigned PFR IDs), trades (several rows per trade) and transactions
+  (seven rows stored twice).
 - **ff_opportunity** is three tables, one per `stat_type` of
   `nflreadr::load_ff_opportunity()` (weekly, pbp_pass, pbp_rush), from the
   `latest-data` release only (not `v1.0.0-data`). nflreadr's
